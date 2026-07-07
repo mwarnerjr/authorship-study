@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-07-07T05:40:11.168988+00:00",
+  "generated_at": "2026-07-07T22:31:18.230801+00:00",
   "works": [
     {
       "author": "Jane Austen",
@@ -145,37 +145,48 @@
       "title": "Life on the Mississippi"
     },
     {
-      "author": "Edgar Allan Poe",
-      "book_id": 932,
+      "author": "Rudyard Kipling",
+      "book_id": 2226,
       "is_test_work": false,
-      "processed_path": "data/processed/poe/932.txt",
-      "processed_sha256": "b200db62bfa195c456120c23e5fe47c371bbe6adc463d010687a6ac36019470a",
-      "raw_path": "data/raw/932.txt",
-      "raw_sha256": "88c1ff1091df96db6109f8b58c00c30636b86dd6a24ff813daba924f0526c51d",
-      "slug": "poe",
-      "title": "The Fall of the House of Usher"
+      "processed_path": "data/processed/kipling/2226.txt",
+      "processed_sha256": "77d57c4c7880b6f424f70a217cf1c1f1e68ce484fdf8db203acea87753a12592",
+      "raw_path": "data/raw/2226.txt",
+      "raw_sha256": "c2b6eef60f725797152755672527f71cbaf1102a6e6321a3ba34063c5d4f3afb",
+      "slug": "kipling",
+      "title": "Kim"
     },
     {
-      "author": "Edgar Allan Poe",
-      "book_id": 1063,
+      "author": "Rudyard Kipling",
+      "book_id": 236,
       "is_test_work": false,
-      "processed_path": "data/processed/poe/1063.txt",
-      "processed_sha256": "0cd09c241a6af8b21d6fedd303cffb0fd9a900ce40e6be11f452c4ff283a533c",
-      "raw_path": "data/raw/1063.txt",
-      "raw_sha256": "8e301d05779f831b56e05868efc047ffbe316cc1dbe3a68794ab3e06ecbdc59a",
-      "slug": "poe",
-      "title": "The Cask of Amontillado"
+      "processed_path": "data/processed/kipling/236.txt",
+      "processed_sha256": "0936e14249c1a757ff221378d53c90c0fb208b02da50c228331869bd1f300ed8",
+      "raw_path": "data/raw/236.txt",
+      "raw_sha256": "f046661b8c5afb25402a84eb2dddd48fefae6dcbcf4e8c434861bdbd107d571c",
+      "slug": "kipling",
+      "title": "The Jungle Book"
     },
     {
-      "author": "Edgar Allan Poe",
-      "book_id": 1064,
+      "author": "Rudyard Kipling",
+      "book_id": 26027,
+      "is_test_work": false,
+      "processed_path": "data/processed/kipling/26027.txt",
+      "processed_sha256": "60e5f93a86579a6a1318572623b3b8080413fa435a6daa9636e9ae8c68f8cbce",
+      "raw_path": "data/raw/26027.txt",
+      "raw_sha256": "8cdc76f63e65d6a2bcce7debcc0d67b5ad5510dcec3da0070a14919bed31b075",
+      "slug": "kipling",
+      "title": "Puck of Pook's Hill"
+    },
+    {
+      "author": "Rudyard Kipling",
+      "book_id": 1937,
       "is_test_work": true,
-      "processed_path": "data/processed/poe/1064.txt",
-      "processed_sha256": "a7c944bff1c9f2de1b440d2be1e9b62d032410d549df1f781196b67108576c08",
-      "raw_path": "data/raw/1064.txt",
-      "raw_sha256": "0504fcd30a216a250729f709ae677d7f143079bf5721c258bc33b7907cf1bd3a",
-      "slug": "poe",
-      "title": "The Masque of the Red Death"
+      "processed_path": "data/processed/kipling/1937.txt",
+      "processed_sha256": "f30f39687b6bf5c92aed1cbb8ac1d30e6da71c7ed055c2aaff53536e1c361819",
+      "raw_path": "data/raw/1937.txt",
+      "raw_sha256": "b8021147d9ce72b2e0660ab702b786c65ce451a3bd851ead8474953d3c312387",
+      "slug": "kipling",
+      "title": "The Second Jungle Book"
     },
     {
       "author": "Herman Melville",

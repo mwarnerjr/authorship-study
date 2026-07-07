@@ -9,6 +9,7 @@ from pathlib import Path
 
 from authorship.data.dataset import load_authors_config
 from authorship.data.manifest import WorkRecord, build_manifest, sha256_of_file, write_manifest
+from authorship.data.sufficiency import check_sufficiency
 from authorship.ingest.clean import CleaningError, clean_text
 from authorship.ingest.gutenberg_client import DownloadError, download_book
 
@@ -77,6 +78,22 @@ def ingest_main() -> None:
     write_manifest(manifest, args.manifest_path)
     print(f"\nWrote manifest with {len(records)} works to {args.manifest_path}")
 
+    if only is None:
+        try:
+            problems = check_sufficiency(authors_cfg, args.processed_dir)
+        except FileNotFoundError as exc:
+            problems = [f"could not check sufficiency, missing processed file: {exc}"]
+        if problems:
+            print("\nData sufficiency check FAILED:", file=sys.stderr)
+            for problem in problems:
+                print(f"  {problem}", file=sys.stderr)
+            failures.append(("_sufficiency", 0, "; ".join(problems)))
+        else:
+            print(
+                f"\nData sufficiency check passed for all {len(authors_cfg['authors'])} "
+                f"authors (min {authors_cfg['min_train_words']:,} training words)."
+            )
+
     if failures:
         print(f"\n{len(failures)} failures:", file=sys.stderr)
         for slug, book_id, msg in failures:
@@ -95,3 +112,38 @@ def train_main() -> None:
     run_id = args.run_id or datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     snapshots_dir = run_training(args.config, run_id)
     print(f"\nDone. Snapshots in {snapshots_dir}")
+
+
+def monitor_main() -> None:
+    from authorship.monitor.report import load_all_snapshots, render_charts, render_markdown_report
+
+    parser = argparse.ArgumentParser(
+        description="Compare training snapshots and report learning-progression insights."
+    )
+    parser.add_argument("--snapshots-dir", default=Path("snapshots"), type=Path)
+    parser.add_argument("--authors-config", default=Path("configs/authors.yaml"), type=Path)
+    parser.add_argument("--processed-dir", default=Path("data/processed"), type=Path)
+    parser.add_argument("--output-dir", default=Path("reports/latest"), type=Path)
+    args = parser.parse_args()
+
+    authors_cfg = load_authors_config(args.authors_config)
+    snapshots = load_all_snapshots(args.snapshots_dir)
+    if not snapshots:
+        print(f"No snapshots found under {args.snapshots_dir}", file=sys.stderr)
+        sys.exit(1)
+
+    args.output_dir.mkdir(parents=True, exist_ok=True)
+    report = render_markdown_report(snapshots, authors_cfg, args.processed_dir)
+    report_path = args.output_dir / "index.md"
+    report_path.write_text(report)
+    print(f"Wrote {report_path}")
+
+    chart_paths = render_charts(snapshots, args.output_dir)
+    if chart_paths:
+        for path in chart_paths:
+            print(f"Wrote {path}")
+    else:
+        print(
+            "matplotlib not installed -- skipped charts. "
+            'Install with `pip install -e ".[monitor]"` to enable them.'
+        )

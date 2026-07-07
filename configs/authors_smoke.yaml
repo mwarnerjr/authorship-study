@@ -12,13 +12,14 @@ authors:
       - {book_id: 121, title: "Northanger Abbey"}
     test_work: 121
 
-  - name: "Edgar Allan Poe"
-    slug: poe
+  - name: "Rudyard Kipling"
+    slug: kipling
     works:
-      - {book_id: 932, title: "The Fall of the House of Usher"}
-      - {book_id: 1063, title: "The Cask of Amontillado"}
-      - {book_id: 1064, title: "The Masque of the Red Death"}
-    test_work: 1064
+      - {book_id: 2226, title: "Kim"}
+      - {book_id: 236, title: "The Jungle Book"}
+      - {book_id: 26027, title: "Puck of Pook's Hill"}
+      - {book_id: 1937, title: "The Second Jungle Book"}
+    test_work: 1937
 
   - name: "Arthur Conan Doyle"
     slug: doyle

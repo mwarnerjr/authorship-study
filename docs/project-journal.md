@@ -188,7 +188,7 @@ observable in real time instead of looking stuck.
 thing -- worth checking buffering behavior before assuming a hang,
 especially for anything redirected/piped rather than run interactively.
 
-### 4.5 Data quality: two "preambles" problems, exactly what was flagned upfront
+### 4.5 Data quality: two "preambles" problems, exactly what was flagged upfront
 
 The very first concern in scoping this project was "strip preambles,
 glossaries, etc. that could damage data quality" -- and two concrete
@@ -307,3 +307,146 @@ the monitoring/explainability phase exists.
   cleaner source.
 - "How do you debug something that looks hung?" -> section 4.4.
 - "How do you design retry/fallback logic?" -> section 4.2.
+
+---
+
+## 7. Phase 2: data sufficiency + monitoring
+
+Prompted directly by section 5's finding and by a specific instinct: the
+worst-generalizing authors (Poe, Charlotte Brontë, Hawthorne) might just
+be data-starved, especially short-story writers like Poe. Goal: turn
+that hunch into an enforced, reusable policy rather than a one-off fix,
+then build the monitoring layer that was deferred out of Phase 1 --
+reading snapshot history back and surfacing exactly the kind of insight
+that motivated building it.
+
+### 7.1 The word-count audit confirmed the hunch, sharply
+
+A quick script (word count per author's non-test works) found Poe at
+**~9,400 training words** -- roughly 10x less than the next-smallest
+author (Lovecraft, ~86,000). Formalized this as a real gate rather than
+eyeballing it: `min_train_words: 75000` in `configs/authors.yaml`,
+enforced by a new `authorship-ingest` step
+(`src/authorship/data/sufficiency.py`) that fails the whole ingestion run
+if any author falls short -- the same "fail loudly, don't silently ship
+bad data" instinct as the boilerplate-marker check in Phase 1.
+
+### 7.2 The Poe saga: three fixes, in order of how wrong they turned out to be
+
+This is the richest material from this phase -- a real multi-step
+debugging story, not a single clean fix.
+
+**Attempt 1: pad Poe with his only novel.** Added *The Narrative of
+Arthur Gordon Pym of Nantucket* (~71,000 words) to clear the floor.
+Retrained. Held-out test accuracy: **still 0%.** Diagnosed rather than
+shrugged off -- loaded the actual snapshot and ran inference on Poe's 9
+test excerpts directly: predictions scattered across 4 different authors
+with no dominant confusion, and Poe's own *validation* accuracy (drawn
+mostly from Pym now) didn't improve either (75% vs. 80% before, despite
+8.5x more data). Conclusion: Pym is a long adventure/travel narrative,
+stylistically distant from the atmospheric Gothic tales the held-out test
+story represents -- padding word count with material in a different
+register diluted the style signal instead of reinforcing it. Word count
+was necessary but nowhere near sufficient.
+
+**Attempt 2: replace Poe with Ray Bradbury.** Checked Gutendex before
+touching any config this time (learned that much from attempt 1). Found
+16 results; had to filter out 3 self-published fanzine issues (his own
+editorial text admitted they included "various authors and fans" --
+exactly the mixed-authorship risk to watch for) and 1 story co-authored
+with Leigh Brackett. What was left -- 12 legitimately solo Bradbury
+stories -- totaled only 71,278 words, and all of it is pre-fame 1938-42
+pulp sci-fi (everything from his famous period, *Martian Chronicles*
+onward, is still under US copyright until the 2040s-50s). Short of the
+floor even using every story for training with none held out. Dead end,
+caught before pulling any data.
+
+**Attempt 3: replace with Victor Hugo, caught before checking data at
+all.** Wrong for a completely different reason: Hugo wrote in French, so
+every English text on Gutenberg is a translation. An authorship
+classifier trained on translated text partly learns the *translator's*
+voice, not the author's -- a category error for this project's whole
+premise, independent of word count or copyright.
+
+**What worked: Rudyard Kipling.** English-original, sole-authored, huge
+clean public-domain catalog. Picked 4 novel/collection-length works
+(*Kim*, *The Jungle Book*, *The Second Jungle Book*, *Puck of Pook's
+Hill*), held out *The Second Jungle Book* as the test work. Result: **71%
+held-out test accuracy** -- solidly mid-pack, nothing like Poe's 0%.
+
+**Interview angle:** this is a genuinely good "how do you debug a model
+problem" story precisely because the first fix looked reasonable and
+failed anyway -- the lesson isn't "add more data," it's "more data in a
+*different register* doesn't just fail to help, it can dilute a signal
+that was already forming." It's also a clean demonstration of checking
+disqualifying constraints (copyright status, translation, co-authorship)
+*before* writing any config, after attempt 1 taught the cost of not
+doing that.
+
+### 7.3 Building the monitor surfaced two bugs in the monitor itself
+
+`src/authorship/monitor/report.py` reads snapshot history back and
+reports: per-run accuracy tables, a per-author word-count-vs-accuracy
+join, and an automated overfitting/retraining-trigger detector. Building
+it immediately surfaced two bugs worth remembering:
+
+**Bug 1: the overfitting detector didn't detect the overfitting from
+section 5.** First version flagged a run only if validation accuracy kept
+*climbing* by some margin after test accuracy peaked. Ran it against
+`full_run` (the exact run that motivated building this): no flag. Why:
+val was already at 93% by the epoch test accuracy peaked (epoch 8), and
+only rose to 94.76% by epoch 20 -- a 1.76-point climb, under the
+threshold, even though the model was clearly still overfitting. The
+actual signature isn't "val climbs a lot more" -- it's the *val-minus-test
+gap widening* (48.34% at the peak vs. 53.14% at the final epoch, a real
+4.8-point widening). Rewrote the detector around gap-widening instead of
+raw val movement; it now correctly flags `full_run` and correctly stays
+quiet on `full_run_v3` (where test accuracy was still improving at the
+final epoch -- nothing to have diverged from yet).
+
+**Bug 2: "latest run" picked the wrong run.** The per-author comparison
+chart is supposed to show the most recent training run. First version
+picked it by "most epochs" -- but every run uses the same 20-epoch
+config, so all three runs tied, and `max()` silently returned the first
+one in iteration order (`full_run`, the oldest, still-has-Poe run) rather
+than the actually-latest one. Fixed by using the snapshot files' mtime
+instead of epoch count -- recency has to come from when something was
+actually written, not from a value that's constant across every run by
+construction. Caught by actually looking at the generated chart rather
+than trusting the code because the tests passed.
+
+**Interview angle:** both bugs share a root cause -- a metric or
+tie-breaker that's technically defined but doesn't measure the thing it's
+named for. "Did val accuracy increase" isn't "did the model overfit."
+"Which run has the most epochs" isn't "which run is newest." Worth
+checking that a metric's *edge cases* (val already high before the
+window starts; every run tying on the tie-breaker) don't silently defeat
+its stated purpose -- and worth actually eyeballing generated
+artifacts (a chart, a report) rather than trusting green tests alone,
+since the tests were written against the same flawed mental model as the
+code.
+
+---
+
+## 8. Updated interview question map
+
+- "Walk me through your train/val/test split and why it's not a simple
+  random split." -> section 3.1 + 5.
+- "Tell me about a time you found a bug that wasn't in your code." ->
+  4.1 (network), 4.3 (ambient env var), 4.7 (mirror's own cert).
+- "How do you make an ML pipeline reproducible?" -> section 3.4 (snapshot
+  contents), plus data manifest hashing (`data/manifest.py`).
+- "Tell me about a time a metric was misleading." -> section 5, and 7.3's
+  first bug (a *monitoring* metric that was itself misleading).
+- "How do you handle messy real-world data?" -> section 4.5, and the
+  judgment call between a general rule vs. picking a cleaner source.
+- "How do you debug something that looks hung?" -> section 4.4.
+- "How do you design retry/fallback logic?" -> section 4.2.
+- "Tell me about a fix that didn't work, and what you did next." ->
+  section 7.2, directly -- three attempts, two dead ends caught by
+  checking constraints before pulling data, one that worked.
+- "How do you validate data before it reaches training?" -> section 7.1,
+  the enforced word-count gate.
+- "Tell me about a bug in your own monitoring/observability code." ->
+  section 7.3 -- both bugs, and why passing tests didn't catch them
+  (the tests encoded the same wrong assumption as the code).

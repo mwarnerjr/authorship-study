@@ -5,6 +5,31 @@
 # `test_work` names the book_id held out entirely for testing: the model
 # never sees excerpts from it during training, so held-out accuracy
 # reflects generalization to the author's style, not memorized passages.
+#
+# min_train_words: every author's non-test-work word count must clear this
+# floor (enforced by `authorship-ingest`, see data/sufficiency.py). Found
+# via audit: Edgar Allan Poe's original 3 short stories totaled ~9,400
+# training words, ~10x less than the next-smallest author (~86,000) --
+# almost certainly why he scored 0% held-out test accuracy in the first
+# full run. Tried padding his corpus with his only novel (Pym, ~71,000
+# words) -- test accuracy stayed at 0% and his validation accuracy didn't
+# improve either, because Pym is a very different register (long
+# adventure/travel narrative) from the Gothic short tales it was
+# supposed to reinforce; it diluted the style signal rather than
+# sharpening it. Tried Ray Bradbury as a replacement next: his available
+# public-domain Gutenberg corpus (pre-fame 1938-42 pulp stories only --
+# nothing from his famous work, still copyrighted) is only 71,278 words
+# across the 12 stories that are solely his (excluding 3 co-edited
+# fanzine issues with mixed authorship and one co-authored story) --
+# short of the floor even before holding one out for testing. Victor Hugo
+# was considered next but ruled out before any data was pulled: he wrote
+# in French, so any English text on Gutenberg is a translation -- the
+# "style" signal would partly reflect the translator, not Hugo, which
+# defeats the point of an authorship-attribution task. Replaced with
+# Rudyard Kipling instead: English-original, sole-authored, no
+# translation/co-authorship/compilation concerns, and a huge public
+# domain corpus to pick clean, substantial, same-register works from.
+min_train_words: 75000
 
 authors:
   - name: "Jane Austen"
@@ -39,13 +64,14 @@ authors:
       - {book_id: 245, title: "Life on the Mississippi"}
     test_work: 86
 
-  - name: "Edgar Allan Poe"
-    slug: poe
+  - name: "Rudyard Kipling"
+    slug: kipling
     works:
-      - {book_id: 932, title: "The Fall of the House of Usher"}
-      - {book_id: 1063, title: "The Cask of Amontillado"}
-      - {book_id: 1064, title: "The Masque of the Red Death"}
-    test_work: 1064
+      - {book_id: 2226, title: "Kim"}
+      - {book_id: 236, title: "The Jungle Book"}
+      - {book_id: 26027, title: "Puck of Pook's Hill"}
+      - {book_id: 1937, title: "The Second Jungle Book"}
+    test_work: 1937
 
   - name: "Herman Melville"
     slug: melville
