@@ -1,0 +1,59 @@
+# Subset of configs/authors.yaml used only for quickly smoke-testing the
+# training loop mechanics (snapshotting, held-out eval, etc.) without
+# waiting on the full 15-author ingestion. Not used for the real run.
+
+authors:
+  - name: "Jane Austen"
+    slug: austen
+    works:
+      - {book_id: 42671, title: "Pride and Prejudice"}
+      - {book_id: 161, title: "Sense and Sensibility"}
+      - {book_id: 158, title: "Emma"}
+      - {book_id: 121, title: "Northanger Abbey"}
+    test_work: 121
+
+  - name: "Edgar Allan Poe"
+    slug: poe
+    works:
+      - {book_id: 932, title: "The Fall of the House of Usher"}
+      - {book_id: 1063, title: "The Cask of Amontillado"}
+      - {book_id: 1064, title: "The Masque of the Red Death"}
+    test_work: 1064
+
+  - name: "Arthur Conan Doyle"
+    slug: doyle
+    works:
+      - {book_id: 1661, title: "The Adventures of Sherlock Holmes"}
+      - {book_id: 244, title: "A Study in Scarlet"}
+      - {book_id: 2852, title: "The Hound of the Baskervilles"}
+      - {book_id: 2097, title: "The Sign of the Four"}
+      - {book_id: 834, title: "The Memoirs of Sherlock Holmes"}
+    test_work: 2852
+
+  - name: "Bram Stoker"
+    slug: stoker
+    works:
+      - {book_id: 345, title: "Dracula"}
+      - {book_id: 10150, title: "Dracula's Guest"}
+      - {book_id: 3781, title: "The Jewel of Seven Stars"}
+      - {book_id: 1188, title: "The Lair of the White Worm"}
+      - {book_id: 2520, title: "The Man"}
+    test_work: 1188
+
+  - name: "Mary Shelley"
+    slug: shelley
+    works:
+      - {book_id: 84, title: "Frankenstein"}
+      - {book_id: 18247, title: "The Last Man"}
+      - {book_id: 15238, title: "Mathilda"}
+    test_work: 15238
+
+  - name: "H.P. Lovecraft"
+    slug: lovecraft
+    works:
+      - {book_id: 68283, title: "The Call of Cthulhu"}
+      - {book_id: 70652, title: "At the Mountains of Madness"}
+      - {book_id: 50133, title: "The Dunwich Horror"}
+      - {book_id: 31469, title: "The Shunned House"}
+      - {book_id: 73181, title: "The Shadow over Innsmouth"}
+    test_work: 31469

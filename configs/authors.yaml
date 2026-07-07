@@ -1,0 +1,154 @@
+# Pinned Project Gutenberg book IDs per author, resolved and verified via
+# the Gutendex API (https://gutendex.com). IDs are pinned rather than
+# resolved live at ingestion time so the dataset is exactly reproducible.
+#
+# `test_work` names the book_id held out entirely for testing: the model
+# never sees excerpts from it during training, so held-out accuracy
+# reflects generalization to the author's style, not memorized passages.
+
+authors:
+  - name: "Jane Austen"
+    slug: austen
+    works:
+      # 1342 (the more commonly cited PG id) is a scholarly annotated edition
+      # with a substantial editorial preface by George Saintsbury and a
+      # List-of-Illustrations table of contents -- non-Austen text that would
+      # contaminate the training signal. 42671 is the plain 1813 text.
+      - {book_id: 42671, title: "Pride and Prejudice"}
+      - {book_id: 161, title: "Sense and Sensibility"}
+      - {book_id: 158, title: "Emma"}
+      - {book_id: 121, title: "Northanger Abbey"}
+    test_work: 121
+
+  - name: "Charles Dickens"
+    slug: dickens
+    works:
+      - {book_id: 766, title: "David Copperfield"}
+      - {book_id: 1400, title: "Great Expectations"}
+      - {book_id: 98, title: "A Tale of Two Cities"}
+      - {book_id: 730, title: "Oliver Twist"}
+      - {book_id: 1023, title: "Bleak House"}
+    test_work: 98
+
+  - name: "Mark Twain"
+    slug: twain
+    works:
+      - {book_id: 74, title: "The Adventures of Tom Sawyer"}
+      - {book_id: 76, title: "Adventures of Huckleberry Finn"}
+      - {book_id: 86, title: "A Connecticut Yankee in King Arthur's Court"}
+      - {book_id: 245, title: "Life on the Mississippi"}
+    test_work: 86
+
+  - name: "Edgar Allan Poe"
+    slug: poe
+    works:
+      - {book_id: 932, title: "The Fall of the House of Usher"}
+      - {book_id: 1063, title: "The Cask of Amontillado"}
+      - {book_id: 1064, title: "The Masque of the Red Death"}
+    test_work: 1064
+
+  - name: "Herman Melville"
+    slug: melville
+    works:
+      - {book_id: 2701, title: "Moby Dick"}
+      - {book_id: 11231, title: "Bartleby, the Scrivener"}
+      # 23969 turned out to be a Librivox audiobook catalog entry (only a
+      # readme + audio dirs on the mirror, no plain text) -- 1900 is the
+      # real text edition of the same title.
+      - {book_id: 1900, title: "Typee"}
+      - {book_id: 21816, title: "The Confidence-Man"}
+    test_work: 1900
+
+  - name: "Nathaniel Hawthorne"
+    slug: hawthorne
+    works:
+      - {book_id: 33, title: "The Scarlet Letter"}
+      - {book_id: 77, title: "The House of the Seven Gables"}
+      - {book_id: 2081, title: "The Blithedale Romance"}
+      - {book_id: 13707, title: "Twice-Told Tales"}
+    test_work: 2081
+
+  - name: "Arthur Conan Doyle"
+    slug: doyle
+    works:
+      - {book_id: 1661, title: "The Adventures of Sherlock Holmes"}
+      - {book_id: 244, title: "A Study in Scarlet"}
+      - {book_id: 2852, title: "The Hound of the Baskervilles"}
+      - {book_id: 2097, title: "The Sign of the Four"}
+      - {book_id: 834, title: "The Memoirs of Sherlock Holmes"}
+    test_work: 2852
+
+  - name: "Oscar Wilde"
+    slug: wilde
+    works:
+      - {book_id: 174, title: "The Picture of Dorian Gray"}
+      - {book_id: 902, title: "The Happy Prince and Other Tales"}
+      - {book_id: 887, title: "Intentions"}
+      - {book_id: 921, title: "De Profundis"}
+    test_work: 902
+
+  - name: "Bram Stoker"
+    slug: stoker
+    works:
+      - {book_id: 345, title: "Dracula"}
+      - {book_id: 10150, title: "Dracula's Guest"}
+      - {book_id: 3781, title: "The Jewel of Seven Stars"}
+      - {book_id: 1188, title: "The Lair of the White Worm"}
+      - {book_id: 2520, title: "The Man"}
+    test_work: 1188
+
+  - name: "Lewis Carroll"
+    slug: carroll
+    works:
+      - {book_id: 11, title: "Alice's Adventures in Wonderland"}
+      - {book_id: 12, title: "Through the Looking-Glass"}
+      - {book_id: 13, title: "The Hunting of the Snark"}
+      - {book_id: 620, title: "Sylvie and Bruno"}
+    test_work: 12
+
+  - name: "Charlotte Brontë"
+    slug: charlotte_bronte
+    works:
+      - {book_id: 1260, title: "Jane Eyre"}
+      # 21181 is another Librivox audiobook catalog entry (readme only,
+      # no plain text) -- 9182 is the real text edition of the same title.
+      - {book_id: 9182, title: "Villette"}
+      - {book_id: 30486, title: "Shirley"}
+      - {book_id: 1028, title: "The Professor"}
+    test_work: 30486
+
+  - name: "Robert Louis Stevenson"
+    slug: stevenson
+    works:
+      - {book_id: 43, title: "Dr. Jekyll and Mr. Hyde"}
+      - {book_id: 120, title: "Treasure Island"}
+      - {book_id: 421, title: "Kidnapped"}
+      - {book_id: 589, title: "Catriona"}
+    test_work: 421
+
+  - name: "H.G. Wells"
+    slug: wells
+    works:
+      - {book_id: 35, title: "The Time Machine"}
+      - {book_id: 36, title: "The War of the Worlds"}
+      - {book_id: 5230, title: "The Invisible Man"}
+      - {book_id: 159, title: "The Island of Doctor Moreau"}
+    test_work: 159
+
+  - name: "Mary Shelley"
+    slug: shelley
+    works:
+      - {book_id: 84, title: "Frankenstein"}
+      - {book_id: 18247, title: "The Last Man"}
+      - {book_id: 15238, title: "Mathilda"}
+    test_work: 15238
+
+  - name: "H.P. Lovecraft"
+    slug: lovecraft
+    works:
+      - {book_id: 68283, title: "The Call of Cthulhu"}
+      - {book_id: 70652, title: "At the Mountains of Madness"}
+      - {book_id: 50133, title: "The Dunwich Horror"}
+      - {book_id: 31469, title: "The Shunned House"}
+      - {book_id: 73181, title: "The Shadow over Innsmouth"}
+    test_work: 31469

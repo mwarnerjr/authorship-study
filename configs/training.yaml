@@ -1,0 +1,28 @@
+# Hyperparameters and run configuration for authorship-train.
+# Kept in one place so every snapshot's hparams.json is just a copy of
+# whatever was active for that run -- no hidden defaults buried in code.
+
+seed: 1337
+
+data:
+  authors_config: configs/authors.yaml
+  processed_dir: data/processed
+  chunk_size_tokens: 300      # non-overlapping excerpt length
+  max_vocab_size: 20000
+  val_fraction: 0.1           # fraction of *train-work* excerpts held out for validation
+
+model:
+  d_model: 256
+  nhead: 8
+  num_layers: 4
+  dim_feedforward: 512
+  dropout: 0.1
+  max_seq_len: 384
+
+train:
+  batch_size: 32
+  epochs: 20
+  learning_rate: 0.0003
+  weight_decay: 0.01
+  snapshot_every_n_epochs: 5   # periodic milestone, in addition to new-best-val snapshots
+  snapshots_dir: snapshots

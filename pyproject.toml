@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "authorship"
+version = "0.1.0"
+description = "Authorship attribution on Project Gutenberg texts"
+requires-python = ">=3.10"
+dependencies = [
+    "pyyaml>=6.0",
+]
+# NOTE: torch/torchvision/torchaudio are intentionally NOT listed here.
+# This project targets a pre-installed, hardware-matched torch build
+# (e.g. a ROCm or CUDA wheel) -- letting pip resolve a generic "torch"
+# requirement risks silently replacing that build with a CPU-only wheel.
+# Install torch yourself first, matching your hardware, then `pip install -e .`.
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0",
+]
+
+[project.scripts]
+authorship-ingest = "authorship.cli:ingest_main"
+authorship-train = "authorship.cli:train_main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
