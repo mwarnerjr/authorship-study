@@ -28,6 +28,7 @@ monitor = [
 authorship-ingest = "authorship.cli:ingest_main"
 authorship-train = "authorship.cli:train_main"
 authorship-monitor = "authorship.cli:monitor_main"
+authorship-final-eval = "authorship.cli:final_eval_main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

@@ -1,0 +1,22 @@
+{
+  "per_author_test_accuracy": {
+    "Arthur Conan Doyle": 0.6726190476190477,
+    "Bram Stoker": 0.5930232558139535,
+    "Charles Dickens": 0.482225656877898,
+    "Charlotte Bront\u00eb": 0.6713483146067416,
+    "H.G. Wells": 0.68,
+    "H.P. Lovecraft": 0.6739130434782609,
+    "Herman Melville": 0.3684210526315789,
+    "Jane Austen": 0.3497854077253219,
+    "Lewis Carroll": 0.09523809523809523,
+    "Mark Twain": 0.22145328719723184,
+    "Mary Shelley": 0.3498233215547703,
+    "Nathaniel Hawthorne": 0.7547169811320755,
+    "Oscar Wilde": 0.19117647058823528,
+    "Robert Louis Stevenson": 0.12589928057553956,
+    "Rudyard Kipling": 0.029411764705882353
+  },
+  "snapshot_dir": "snapshots/full_run_v4_epoch020_final",
+  "test_accuracy": 0.4482939632545932,
+  "test_loss": 3.191968986431132
+}

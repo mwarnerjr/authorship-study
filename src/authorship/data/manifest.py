@@ -24,6 +24,7 @@ class WorkRecord:
     slug: str
     book_id: int
     title: str
+    is_dev_work: bool
     is_test_work: bool
     raw_path: str
     raw_sha256: str

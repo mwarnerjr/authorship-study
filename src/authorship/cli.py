@@ -64,6 +64,7 @@ def ingest_main() -> None:
                     slug=author["slug"],
                     book_id=book_id,
                     title=work["title"],
+                    is_dev_work=(book_id == author["dev_work"]),
                     is_test_work=(book_id == author["test_work"]),
                     raw_path=str(raw_path),
                     raw_sha256=sha256_of_file(raw_path),
@@ -115,7 +116,12 @@ def train_main() -> None:
 
 
 def monitor_main() -> None:
-    from authorship.monitor.report import load_all_snapshots, render_charts, render_markdown_report
+    from authorship.monitor.report import (
+        load_all_snapshots,
+        load_final_test_results,
+        render_charts,
+        render_markdown_report,
+    )
 
     parser = argparse.ArgumentParser(
         description="Compare training snapshots and report learning-progression insights."
@@ -124,6 +130,7 @@ def monitor_main() -> None:
     parser.add_argument("--authors-config", default=Path("configs/authors.yaml"), type=Path)
     parser.add_argument("--processed-dir", default=Path("data/processed"), type=Path)
     parser.add_argument("--output-dir", default=Path("reports/latest"), type=Path)
+    parser.add_argument("--final-eval-dir", default=Path("final_evaluation"), type=Path)
     args = parser.parse_args()
 
     authors_cfg = load_authors_config(args.authors_config)
@@ -132,8 +139,12 @@ def monitor_main() -> None:
         print(f"No snapshots found under {args.snapshots_dir}", file=sys.stderr)
         sys.exit(1)
 
+    final_test_results = load_final_test_results(args.final_eval_dir)
+
     args.output_dir.mkdir(parents=True, exist_ok=True)
-    report = render_markdown_report(snapshots, authors_cfg, args.processed_dir)
+    report = render_markdown_report(
+        snapshots, authors_cfg, args.processed_dir, final_test_results
+    )
     report_path = args.output_dir / "index.md"
     report_path.write_text(report)
     print(f"Wrote {report_path}")
@@ -147,3 +158,33 @@ def monitor_main() -> None:
             "matplotlib not installed -- skipped charts. "
             'Install with `pip install -e ".[monitor]"` to enable them.'
         )
+
+
+def final_eval_main() -> None:
+    from authorship.eval.final_eval import AlreadyEvaluatedError, run_final_evaluation
+
+    parser = argparse.ArgumentParser(
+        description=(
+            "One-time, blind evaluation of a frozen snapshot against test_work data. "
+            "Run exactly once per snapshot -- see docs/project-journal.md section 9."
+        )
+    )
+    parser.add_argument("--config", default=Path("configs/training.yaml"), type=Path)
+    parser.add_argument("--snapshot-dir", required=True, type=Path)
+    parser.add_argument("--output-dir", required=True, type=Path)
+    parser.add_argument(
+        "--force",
+        action="store_true",
+        help="re-run even if a final test report already exists at --output-dir "
+        "(compromises the test set's validity -- only for genuine re-runs, e.g. a code fix)",
+    )
+    args = parser.parse_args()
+
+    try:
+        result = run_final_evaluation(args.config, args.snapshot_dir, args.output_dir, args.force)
+    except AlreadyEvaluatedError as exc:
+        print(f"Refusing to run: {exc}", file=sys.stderr)
+        sys.exit(1)
+
+    print(f"Final test accuracy: {result['test_accuracy']:.2%}")
+    print(f"Wrote {args.output_dir / 'FINAL_TEST_REPORT.md'}")

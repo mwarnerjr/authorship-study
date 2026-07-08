@@ -18,10 +18,12 @@ def _processed_path(processed_dir: Path, slug: str, book_id: int) -> Path:
 
 
 def author_train_word_count(author: dict, processed_dir: Path) -> int:
-    """Word count across an author's works, excluding the held-out test_work."""
+    """Word count across an author's works, excluding the held-out dev_work
+    and test_work (neither may contribute to training)."""
+    held_out = {author["dev_work"], author["test_work"]}
     total = 0
     for work in author["works"]:
-        if work["book_id"] == author["test_work"]:
+        if work["book_id"] in held_out:
             continue
         text = _processed_path(processed_dir, author["slug"], work["book_id"]).read_text(
             encoding="utf-8"

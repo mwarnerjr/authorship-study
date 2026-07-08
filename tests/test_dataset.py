@@ -51,11 +51,12 @@ def test_encode_pads_and_truncates():
     assert encode(["zzz"], vocab, max_len=2) == [1, 0]
 
 
-def test_build_excerpts_holds_out_test_work(tmp_path):
+def test_build_excerpts_holds_out_dev_and_test_work(tmp_path):
     processed_dir = tmp_path / "processed"
     (processed_dir / "authora").mkdir(parents=True)
     (processed_dir / "authora" / "1.txt").write_text(" ".join(["word"] * 20))
-    (processed_dir / "authora" / "2.txt").write_text(" ".join(["secretword"] * 20))
+    (processed_dir / "authora" / "2.txt").write_text(" ".join(["devword"] * 20))
+    (processed_dir / "authora" / "3.txt").write_text(" ".join(["secretword"] * 20))
 
     authors_cfg = {
         "authors": [
@@ -64,21 +65,25 @@ def test_build_excerpts_holds_out_test_work(tmp_path):
                 "slug": "authora",
                 "works": [
                     {"book_id": 1, "title": "Train Work"},
-                    {"book_id": 2, "title": "Test Work"},
+                    {"book_id": 2, "title": "Dev Work"},
+                    {"book_id": 3, "title": "Test Work"},
                 ],
-                "test_work": 2,
+                "dev_work": 2,
+                "test_work": 3,
             }
         ]
     }
 
-    trainval, test, label_names = build_excerpts(authors_cfg, processed_dir, chunk_size=5)
+    trainval, dev, test, label_names = build_excerpts(authors_cfg, processed_dir, chunk_size=5)
 
     assert label_names == ["Author A"]
-    assert len(test) > 0
-    assert all(e.book_id == 2 for e in test)
-    assert len(trainval) > 0
-    assert all(e.book_id == 1 for e in trainval)
-    assert all("secretword" not in e.tokens for e in trainval)
+    assert len(trainval) > 0 and all(e.book_id == 1 for e in trainval)
+    assert len(dev) > 0 and all(e.book_id == 2 for e in dev)
+    assert len(test) > 0 and all(e.book_id == 3 for e in test)
+    # no cross-contamination between any of the three splits
+    assert all("devword" not in e.tokens and "secretword" not in e.tokens for e in trainval)
+    assert all("word" not in e.tokens and "secretword" not in e.tokens for e in dev)
+    assert all("word" not in e.tokens and "devword" not in e.tokens for e in test)
 
 
 def test_split_train_val_is_deterministic_and_covers_all():

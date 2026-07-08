@@ -2,32 +2,46 @@
 # the Gutendex API (https://gutendex.com). IDs are pinned rather than
 # resolved live at ingestion time so the dataset is exactly reproducible.
 #
-# `test_work` names the book_id held out entirely for testing: the model
-# never sees excerpts from it during training, so held-out accuracy
-# reflects generalization to the author's style, not memorized passages.
+# Three roles per author, not two:
+#   - `dev_work`: held out from training, but evaluated repeatedly DURING
+#     training/development -- used to track generalization progress, pick
+#     snapshots, and (in Phase 2) diagnose problems and tune the monitoring
+#     detector's thresholds. This was originally (wrongly) called
+#     `test_work` and its accuracy `test_accuracy` throughout Phase 1 and
+#     the first half of Phase 2 -- see docs/project-journal.md section 9
+#     for why that was a methodology bug: a held-out DOCUMENT was correct,
+#     but repeatedly inspecting it and using it to make decisions (which
+#     author to keep, which detector threshold to use) makes it a dev set,
+#     not a test set, by definition. Every historical snapshot under
+#     snapshots/full_run*, full_run_v2*, full_run_v3* predates this fix;
+#     their "test_accuracy" numbers are dev-set numbers.
+#   - `test_work`: held out from training AND from all development-time
+#     evaluation. Touched exactly once, by `authorship-final-eval`, after
+#     the model/config/thresholds are completely frozen. This is the
+#     project's only legitimate claim to an unbiased "test accuracy".
+#   - everything else in `works` is training data.
 #
-# min_train_words: every author's non-test-work word count must clear this
-# floor (enforced by `authorship-ingest`, see data/sufficiency.py). Found
-# via audit: Edgar Allan Poe's original 3 short stories totaled ~9,400
-# training words, ~10x less than the next-smallest author (~86,000) --
-# almost certainly why he scored 0% held-out test accuracy in the first
-# full run. Tried padding his corpus with his only novel (Pym, ~71,000
-# words) -- test accuracy stayed at 0% and his validation accuracy didn't
-# improve either, because Pym is a very different register (long
-# adventure/travel narrative) from the Gothic short tales it was
-# supposed to reinforce; it diluted the style signal rather than
-# sharpening it. Tried Ray Bradbury as a replacement next: his available
-# public-domain Gutenberg corpus (pre-fame 1938-42 pulp stories only --
-# nothing from his famous work, still copyrighted) is only 71,278 words
-# across the 12 stories that are solely his (excluding 3 co-edited
-# fanzine issues with mixed authorship and one co-authored story) --
-# short of the floor even before holding one out for testing. Victor Hugo
-# was considered next but ruled out before any data was pulled: he wrote
-# in French, so any English text on Gutenberg is a translation -- the
-# "style" signal would partly reflect the translator, not Hugo, which
-# defeats the point of an authorship-attribution task. Replaced with
-# Rudyard Kipling instead: English-original, sole-authored, no
-# translation/co-authorship/compilation concerns, and a huge public
+# min_train_words: every author's training-only word count (excluding
+# BOTH dev_work and test_work) must clear this floor (enforced by
+# `authorship-ingest`, see data/sufficiency.py). Found via audit: Edgar
+# Allan Poe's original 3 short stories totaled ~9,400 training words,
+# ~10x less than the next-smallest author (~86,000) -- almost certainly
+# why he scored 0% held-out accuracy in the first full run. Tried padding
+# his corpus with his only novel (Pym, ~71,000 words) -- accuracy stayed
+# at 0% and his dev accuracy didn't improve either, because Pym is a very
+# different register (long adventure/travel narrative) from the Gothic
+# short tales it was supposed to reinforce; it diluted the style signal
+# rather than sharpening it. Tried Ray Bradbury as a replacement next:
+# his available public-domain Gutenberg corpus (pre-fame 1938-42 pulp
+# stories only -- nothing from his famous work, still copyrighted) is
+# only 71,278 words across the 12 stories that are solely his (excluding
+# 3 co-edited fanzine issues with mixed authorship and one co-authored
+# story) -- short of the floor even before holding anything out. Victor
+# Hugo was considered next but ruled out before any data was pulled: he
+# wrote in French, so any English text on Gutenberg is a translation --
+# the "style" signal would partly reflect the translator, not Hugo.
+# Replaced with Rudyard Kipling instead: English-original, sole-authored,
+# no translation/co-authorship/compilation concerns, and a huge public
 # domain corpus to pick clean, substantial, same-register works from.
 min_train_words: 75000
 
@@ -43,7 +57,8 @@ authors:
       - {book_id: 161, title: "Sense and Sensibility"}
       - {book_id: 158, title: "Emma"}
       - {book_id: 121, title: "Northanger Abbey"}
-    test_work: 121
+    dev_work: 121
+    test_work: 161
 
   - name: "Charles Dickens"
     slug: dickens
@@ -53,7 +68,8 @@ authors:
       - {book_id: 98, title: "A Tale of Two Cities"}
       - {book_id: 730, title: "Oliver Twist"}
       - {book_id: 1023, title: "Bleak House"}
-    test_work: 98
+    dev_work: 98
+    test_work: 730
 
   - name: "Mark Twain"
     slug: twain
@@ -62,7 +78,8 @@ authors:
       - {book_id: 76, title: "Adventures of Huckleberry Finn"}
       - {book_id: 86, title: "A Connecticut Yankee in King Arthur's Court"}
       - {book_id: 245, title: "Life on the Mississippi"}
-    test_work: 86
+    dev_work: 86
+    test_work: 74
 
   - name: "Rudyard Kipling"
     slug: kipling
@@ -71,7 +88,8 @@ authors:
       - {book_id: 236, title: "The Jungle Book"}
       - {book_id: 26027, title: "Puck of Pook's Hill"}
       - {book_id: 1937, title: "The Second Jungle Book"}
-    test_work: 1937
+    dev_work: 1937
+    test_work: 26027
 
   - name: "Herman Melville"
     slug: melville
@@ -83,7 +101,8 @@ authors:
       # real text edition of the same title.
       - {book_id: 1900, title: "Typee"}
       - {book_id: 21816, title: "The Confidence-Man"}
-    test_work: 1900
+    dev_work: 1900
+    test_work: 11231
 
   - name: "Nathaniel Hawthorne"
     slug: hawthorne
@@ -92,7 +111,8 @@ authors:
       - {book_id: 77, title: "The House of the Seven Gables"}
       - {book_id: 2081, title: "The Blithedale Romance"}
       - {book_id: 13707, title: "Twice-Told Tales"}
-    test_work: 2081
+    dev_work: 2081
+    test_work: 77
 
   - name: "Arthur Conan Doyle"
     slug: doyle
@@ -102,7 +122,8 @@ authors:
       - {book_id: 2852, title: "The Hound of the Baskervilles"}
       - {book_id: 2097, title: "The Sign of the Four"}
       - {book_id: 834, title: "The Memoirs of Sherlock Holmes"}
-    test_work: 2852
+    dev_work: 2852
+    test_work: 244
 
   - name: "Oscar Wilde"
     slug: wilde
@@ -111,7 +132,8 @@ authors:
       - {book_id: 902, title: "The Happy Prince and Other Tales"}
       - {book_id: 887, title: "Intentions"}
       - {book_id: 921, title: "De Profundis"}
-    test_work: 902
+    dev_work: 902
+    test_work: 921
 
   - name: "Bram Stoker"
     slug: stoker
@@ -121,7 +143,8 @@ authors:
       - {book_id: 3781, title: "The Jewel of Seven Stars"}
       - {book_id: 1188, title: "The Lair of the White Worm"}
       - {book_id: 2520, title: "The Man"}
-    test_work: 1188
+    dev_work: 1188
+    test_work: 3781
 
   - name: "Lewis Carroll"
     slug: carroll
@@ -130,7 +153,13 @@ authors:
       - {book_id: 12, title: "Through the Looking-Glass"}
       - {book_id: 13, title: "The Hunting of the Snark"}
       - {book_id: 620, title: "Sylvie and Bruno"}
-    test_work: 12
+    dev_work: 12
+    # Only split that clears min_train_words: Carroll's non-dev pool is
+    # just 96,574 words total, and 11 or 620 held out too would drop
+    # training under the floor. 13 (a narrative poem, ~5,200 words) is the
+    # only work small enough to hold out here -- a real, disclosed
+    # limitation: this is a tiny blind test set (a handful of excerpts).
+    test_work: 13
 
   - name: "Charlotte Brontë"
     slug: charlotte_bronte
@@ -141,7 +170,8 @@ authors:
       - {book_id: 9182, title: "Villette"}
       - {book_id: 30486, title: "Shirley"}
       - {book_id: 1028, title: "The Professor"}
-    test_work: 30486
+    dev_work: 30486
+    test_work: 1028
 
   - name: "Robert Louis Stevenson"
     slug: stevenson
@@ -150,7 +180,8 @@ authors:
       - {book_id: 120, title: "Treasure Island"}
       - {book_id: 421, title: "Kidnapped"}
       - {book_id: 589, title: "Catriona"}
-    test_work: 421
+    dev_work: 421
+    test_work: 120
 
   - name: "H.G. Wells"
     slug: wells
@@ -159,7 +190,8 @@ authors:
       - {book_id: 36, title: "The War of the Worlds"}
       - {book_id: 5230, title: "The Invisible Man"}
       - {book_id: 159, title: "The Island of Doctor Moreau"}
-    test_work: 159
+    dev_work: 159
+    test_work: 35
 
   - name: "Mary Shelley"
     slug: shelley
@@ -167,7 +199,18 @@ authors:
       - {book_id: 84, title: "Frankenstein"}
       - {book_id: 18247, title: "The Last Man"}
       - {book_id: 15238, title: "Mathilda"}
-    test_work: 15238
+    dev_work: 15238
+    # Only 3 works exist cleanly (a 4th candidate, "Tales and Stories: Now
+    # First Collected", id 56665, was checked and rejected -- it carries a
+    # multi-thousand-word critical introduction by Richard Garnett, the
+    # same non-authorial-preface contamination risk as the original
+    # Austen 1342 problem, with no plainer alternate edition available).
+    # That leaves only ONE work for training once dev+test are held out --
+    # a real, disclosed limitation: the model learns Shelley's style from
+    # a single training document (The Last Man, 174,621 words, still well
+    # over the floor) rather than being able to generalize across
+    # multiple training works the way every other author's split does.
+    test_work: 84
 
   - name: "H.P. Lovecraft"
     slug: lovecraft
@@ -177,4 +220,11 @@ authors:
       - {book_id: 50133, title: "The Dunwich Horror"}
       - {book_id: 31469, title: "The Shunned House"}
       - {book_id: 73181, title: "The Shadow over Innsmouth"}
-    test_work: 31469
+      # Added specifically to support a true 3-way split: the original 5
+      # works' non-dev pool (86,088 words) can't lose any single work to
+      # a test split and still clear min_train_words (best case, holding
+      # out the smallest, still leaves training ~862 words short of the
+      # floor). This one clean, sole-authored addition fixes that.
+      - {book_id: 73547, title: "The Case of Charles Dexter Ward"}
+    dev_work: 31469
+    test_work: 68283

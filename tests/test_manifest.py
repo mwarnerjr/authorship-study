@@ -16,6 +16,7 @@ def _make_record(raw_path: Path, processed_path: Path) -> WorkRecord:
         slug="test_author",
         book_id=1,
         title="Test Work",
+        is_dev_work=False,
         is_test_work=False,
         raw_path=str(raw_path),
         raw_sha256=sha256_of_file(raw_path),

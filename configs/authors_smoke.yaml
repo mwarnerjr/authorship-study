@@ -1,6 +1,7 @@
 # Subset of configs/authors.yaml used only for quickly smoke-testing the
 # training loop mechanics (snapshotting, held-out eval, etc.) without
 # waiting on the full 15-author ingestion. Not used for the real run.
+# dev_work/test_work assignments mirror configs/authors.yaml exactly.
 
 authors:
   - name: "Jane Austen"
@@ -10,7 +11,8 @@ authors:
       - {book_id: 161, title: "Sense and Sensibility"}
       - {book_id: 158, title: "Emma"}
       - {book_id: 121, title: "Northanger Abbey"}
-    test_work: 121
+    dev_work: 121
+    test_work: 161
 
   - name: "Rudyard Kipling"
     slug: kipling
@@ -19,7 +21,8 @@ authors:
       - {book_id: 236, title: "The Jungle Book"}
       - {book_id: 26027, title: "Puck of Pook's Hill"}
       - {book_id: 1937, title: "The Second Jungle Book"}
-    test_work: 1937
+    dev_work: 1937
+    test_work: 26027
 
   - name: "Arthur Conan Doyle"
     slug: doyle
@@ -29,7 +32,8 @@ authors:
       - {book_id: 2852, title: "The Hound of the Baskervilles"}
       - {book_id: 2097, title: "The Sign of the Four"}
       - {book_id: 834, title: "The Memoirs of Sherlock Holmes"}
-    test_work: 2852
+    dev_work: 2852
+    test_work: 244
 
   - name: "Bram Stoker"
     slug: stoker
@@ -39,7 +43,8 @@ authors:
       - {book_id: 3781, title: "The Jewel of Seven Stars"}
       - {book_id: 1188, title: "The Lair of the White Worm"}
       - {book_id: 2520, title: "The Man"}
-    test_work: 1188
+    dev_work: 1188
+    test_work: 3781
 
   - name: "Mary Shelley"
     slug: shelley
@@ -47,7 +52,8 @@ authors:
       - {book_id: 84, title: "Frankenstein"}
       - {book_id: 18247, title: "The Last Man"}
       - {book_id: 15238, title: "Mathilda"}
-    test_work: 15238
+    dev_work: 15238
+    test_work: 84
 
   - name: "H.P. Lovecraft"
     slug: lovecraft
@@ -57,4 +63,6 @@ authors:
       - {book_id: 50133, title: "The Dunwich Horror"}
       - {book_id: 31469, title: "The Shunned House"}
       - {book_id: 73181, title: "The Shadow over Innsmouth"}
-    test_work: 31469
+      - {book_id: 73547, title: "The Case of Charles Dexter Ward"}
+    dev_work: 31469
+    test_work: 68283

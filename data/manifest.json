@@ -1,9 +1,10 @@
 {
-  "generated_at": "2026-07-07T22:31:18.230801+00:00",
+  "generated_at": "2026-07-08T06:58:13.778230+00:00",
   "works": [
     {
       "author": "Jane Austen",
       "book_id": 42671,
+      "is_dev_work": false,
       "is_test_work": false,
       "processed_path": "data/processed/austen/42671.txt",
       "processed_sha256": "66f645611567ac795f0ea0525daff99eb87e94f026159319aca86bc8cb823c7f",
@@ -15,7 +16,8 @@
     {
       "author": "Jane Austen",
       "book_id": 161,
-      "is_test_work": false,
+      "is_dev_work": false,
+      "is_test_work": true,
       "processed_path": "data/processed/austen/161.txt",
       "processed_sha256": "69e49a45a0b9463c993075105002c79bc068b11b3a7576d641ef491e0623810c",
       "raw_path": "data/raw/161.txt",
@@ -26,6 +28,7 @@
     {
       "author": "Jane Austen",
       "book_id": 158,
+      "is_dev_work": false,
       "is_test_work": false,
       "processed_path": "data/processed/austen/158.txt",
       "processed_sha256": "fe70dc8861afb58491ae61a90600597fb23a6a17c6efae95bce244e34d45d987",
@@ -37,7 +40,8 @@
     {
       "author": "Jane Austen",
       "book_id": 121,
-      "is_test_work": true,
+      "is_dev_work": true,
+      "is_test_work": false,
       "processed_path": "data/processed/austen/121.txt",
       "processed_sha256": "9ee82e1e2b4b2151c93ca8c5af2e6bca9f6ee75d87d2627e149b11348c61fb69",
       "raw_path": "data/raw/121.txt",
@@ -48,6 +52,7 @@
     {
       "author": "Charles Dickens",
       "book_id": 766,
+      "is_dev_work": false,
       "is_test_work": false,
       "processed_path": "data/processed/dickens/766.txt",
       "processed_sha256": "4663c54409ecb959ff9c94fd76683ec1b28eae2f4cbef8516cea5c24d5f62794",
@@ -59,6 +64,7 @@
     {
       "author": "Charles Dickens",
       "book_id": 1400,
+      "is_dev_work": false,
       "is_test_work": false,
       "processed_path": "data/processed/dickens/1400.txt",
       "processed_sha256": "818cc90c603237d749fefd81c707f6362942a0981f4229954064514dd4a1b557",
@@ -70,7 +76,8 @@
     {
       "author": "Charles Dickens",
       "book_id": 98,
-      "is_test_work": true,
+      "is_dev_work": true,
+      "is_test_work": false,
       "processed_path": "data/processed/dickens/98.txt",
       "processed_sha256": "eeb076c411703b1a262ff00fb42255e350bdb3ca6ac22a3f466d748ec1ea1eba",
       "raw_path": "data/raw/98.txt",
@@ -81,7 +88,8 @@
     {
       "author": "Charles Dickens",
       "book_id": 730,
-      "is_test_work": false,
+      "is_dev_work": false,
+      "is_test_work": true,
       "processed_path": "data/processed/dickens/730.txt",
       "processed_sha256": "c2fe80297875fb733aa0c63ebff1490616d4d2d09ef39b526b0014fbc2e91cce",
       "raw_path": "data/raw/730.txt",
@@ -92,6 +100,7 @@
     {
       "author": "Charles Dickens",
       "book_id": 1023,
+      "is_dev_work": false,
       "is_test_work": false,
       "processed_path": "data/processed/dickens/1023.txt",
       "processed_sha256": "68ae22fb16148e44f56a2f54c34d1d9c923424575b591b2e2cbd22866b043c5a",
@@ -103,7 +112,8 @@
     {
       "author": "Mark Twain",
       "book_id": 74,
-      "is_test_work": false,
+      "is_dev_work": false,
+      "is_test_work": true,
       "processed_path": "data/processed/twain/74.txt",
       "processed_sha256": "2916861ef4ef54817daf06703575026ed69888dd9925cdef674515819c5ccaa8",
       "raw_path": "data/raw/74.txt",
@@ -114,6 +124,7 @@
     {
       "author": "Mark Twain",
       "book_id": 76,
+      "is_dev_work": false,
       "is_test_work": false,
       "processed_path": "data/processed/twain/76.txt",
       "processed_sha256": "c501e7bd363f366bb59f36b279af39f50e29ee8a94ad1ea2440a5a52350e6bbb",
@@ -125,7 +136,8 @@
     {
       "author": "Mark Twain",
       "book_id": 86,
-      "is_test_work": true,
+      "is_dev_work": true,
+      "is_test_work": false,
       "processed_path": "data/processed/twain/86.txt",
       "processed_sha256": "cf25928ba00890faee50b1a86903811b4e2c34e754fb2d3e99b9ba885c674676",
       "raw_path": "data/raw/86.txt",
@@ -136,6 +148,7 @@
     {
       "author": "Mark Twain",
       "book_id": 245,
+      "is_dev_work": false,
       "is_test_work": false,
       "processed_path": "data/processed/twain/245.txt",
       "processed_sha256": "ba4d923f27f254e7321f9739c012820d5ba9c023ec789f9efb2904ff2805fe6a",
@@ -147,6 +160,7 @@
     {
       "author": "Rudyard Kipling",
       "book_id": 2226,
+      "is_dev_work": false,
       "is_test_work": false,
       "processed_path": "data/processed/kipling/2226.txt",
       "processed_sha256": "77d57c4c7880b6f424f70a217cf1c1f1e68ce484fdf8db203acea87753a12592",
@@ -158,6 +172,7 @@
     {
       "author": "Rudyard Kipling",
       "book_id": 236,
+      "is_dev_work": false,
       "is_test_work": false,
       "processed_path": "data/processed/kipling/236.txt",
       "processed_sha256": "0936e14249c1a757ff221378d53c90c0fb208b02da50c228331869bd1f300ed8",
@@ -169,7 +184,8 @@
     {
       "author": "Rudyard Kipling",
       "book_id": 26027,
-      "is_test_work": false,
+      "is_dev_work": false,
+      "is_test_work": true,
       "processed_path": "data/processed/kipling/26027.txt",
       "processed_sha256": "60e5f93a86579a6a1318572623b3b8080413fa435a6daa9636e9ae8c68f8cbce",
       "raw_path": "data/raw/26027.txt",
@@ -180,7 +196,8 @@
     {
       "author": "Rudyard Kipling",
       "book_id": 1937,
-      "is_test_work": true,
+      "is_dev_work": true,
+      "is_test_work": false,
       "processed_path": "data/processed/kipling/1937.txt",
       "processed_sha256": "f30f39687b6bf5c92aed1cbb8ac1d30e6da71c7ed055c2aaff53536e1c361819",
       "raw_path": "data/raw/1937.txt",
@@ -191,6 +208,7 @@
     {
       "author": "Herman Melville",
       "book_id": 2701,
+      "is_dev_work": false,
       "is_test_work": false,
       "processed_path": "data/processed/melville/2701.txt",
       "processed_sha256": "948adba2fac40c77b5eb9754bb86bf81b4d9d028bb3372f8d331413d3ee27528",
@@ -202,7 +220,8 @@
     {
       "author": "Herman Melville",
       "book_id": 11231,
-      "is_test_work": false,
+      "is_dev_work": false,
+      "is_test_work": true,
       "processed_path": "data/processed/melville/11231.txt",
       "processed_sha256": "2ffff7c14c8d0589a0d9b85c8ff85c01810296ffc1a5f755631df94d410a3bbf",
       "raw_path": "data/raw/11231.txt",
@@ -213,7 +232,8 @@
     {
       "author": "Herman Melville",
       "book_id": 1900,
-      "is_test_work": true,
+      "is_dev_work": true,
+      "is_test_work": false,
       "processed_path": "data/processed/melville/1900.txt",
       "processed_sha256": "386adbdc27e3d9b6f19ece316f6e2894737c61016f609025811fbb55e5604e8c",
       "raw_path": "data/raw/1900.txt",
@@ -224,6 +244,7 @@
     {
       "author": "Herman Melville",
       "book_id": 21816,
+      "is_dev_work": false,
       "is_test_work": false,
       "processed_path": "data/processed/melville/21816.txt",
       "processed_sha256": "2ddcf75bb16e5ba9de6e80cd3302c97d43fa0751f79add361dcbc0264282c6d1",
@@ -235,6 +256,7 @@
     {
       "author": "Nathaniel Hawthorne",
       "book_id": 33,
+      "is_dev_work": false,
       "is_test_work": false,
       "processed_path": "data/processed/hawthorne/33.txt",
       "processed_sha256": "ce24be5d688b8f1d73d0a7db5d8a4e3ece737ca9bde17e33871a8956beb146aa",
@@ -246,7 +268,8 @@
     {
       "author": "Nathaniel Hawthorne",
       "book_id": 77,
-      "is_test_work": false,
+      "is_dev_work": false,
+      "is_test_work": true,
       "processed_path": "data/processed/hawthorne/77.txt",
       "processed_sha256": "11c0fd4c2d59fd448c33c608f962b4c966ee451b9e36c2f274ec8138d6ec7d47",
       "raw_path": "data/raw/77.txt",
@@ -257,7 +280,8 @@
     {
       "author": "Nathaniel Hawthorne",
       "book_id": 2081,
-      "is_test_work": true,
+      "is_dev_work": true,
+      "is_test_work": false,
       "processed_path": "data/processed/hawthorne/2081.txt",
       "processed_sha256": "2786ec8ba62596f4d011dbb6f88e696a27776555dde47e61ba0fe08863e515ef",
       "raw_path": "data/raw/2081.txt",
@@ -268,6 +292,7 @@
     {
       "author": "Nathaniel Hawthorne",
       "book_id": 13707,
+      "is_dev_work": false,
       "is_test_work": false,
       "processed_path": "data/processed/hawthorne/13707.txt",
       "processed_sha256": "024bc41e307cdd1121ef56f18a11a93138c576e6e6b02c017e2e5b91509bcbb8",
@@ -279,6 +304,7 @@
     {
       "author": "Arthur Conan Doyle",
       "book_id": 1661,
+      "is_dev_work": false,
       "is_test_work": false,
       "processed_path": "data/processed/doyle/1661.txt",
       "processed_sha256": "b20b66e4413207982c61e9adaa84c654d443210fa70262e9828e344a0ee74585",
@@ -290,7 +316,8 @@
     {
       "author": "Arthur Conan Doyle",
       "book_id": 244,
-      "is_test_work": false,
+      "is_dev_work": false,
+      "is_test_work": true,
       "processed_path": "data/processed/doyle/244.txt",
       "processed_sha256": "3e6f28004d5f4b6f97e4d9d270910807a9326d655d8b10c780a4b811ca0128b3",
       "raw_path": "data/raw/244.txt",
@@ -301,7 +328,8 @@
     {
       "author": "Arthur Conan Doyle",
       "book_id": 2852,
-      "is_test_work": true,
+      "is_dev_work": true,
+      "is_test_work": false,
       "processed_path": "data/processed/doyle/2852.txt",
       "processed_sha256": "93594f6aff3f70722c73d88ff40bf9ca9a3dd28b835143fcadd5eb9f07bdd189",
       "raw_path": "data/raw/2852.txt",
@@ -312,6 +340,7 @@
     {
       "author": "Arthur Conan Doyle",
       "book_id": 2097,
+      "is_dev_work": false,
       "is_test_work": false,
       "processed_path": "data/processed/doyle/2097.txt",
       "processed_sha256": "701102712face42da1c06bb546b2c3bf3090166eb8628bd9a0db010a5cb27596",
@@ -323,6 +352,7 @@
     {
       "author": "Arthur Conan Doyle",
       "book_id": 834,
+      "is_dev_work": false,
       "is_test_work": false,
       "processed_path": "data/processed/doyle/834.txt",
       "processed_sha256": "6843b251a413066f2efd0b99613be0555e8adbdb900684f52d8b832dfe57c7ff",
@@ -334,6 +364,7 @@
     {
       "author": "Oscar Wilde",
       "book_id": 174,
+      "is_dev_work": false,
       "is_test_work": false,
       "processed_path": "data/processed/wilde/174.txt",
       "processed_sha256": "ee92b6d515a0222896b2928558463b3ad25dbf5df73511b4821e52dd753db08b",
@@ -345,7 +376,8 @@
     {
       "author": "Oscar Wilde",
       "book_id": 902,
-      "is_test_work": true,
+      "is_dev_work": true,
+      "is_test_work": false,
       "processed_path": "data/processed/wilde/902.txt",
       "processed_sha256": "e07ff8b6f4a736db3d873ecc91981e1275462a8ff8c75b4f12177459ec1d1e2d",
       "raw_path": "data/raw/902.txt",
@@ -356,6 +388,7 @@
     {
       "author": "Oscar Wilde",
       "book_id": 887,
+      "is_dev_work": false,
       "is_test_work": false,
       "processed_path": "data/processed/wilde/887.txt",
       "processed_sha256": "55b067a62dc598dacfa7564ea075e010b2c55675374efacd6e140a83005c31c7",
@@ -367,7 +400,8 @@
     {
       "author": "Oscar Wilde",
       "book_id": 921,
-      "is_test_work": false,
+      "is_dev_work": false,
+      "is_test_work": true,
       "processed_path": "data/processed/wilde/921.txt",
       "processed_sha256": "5b7f3794d65a4e5b80e1031205a77e98031d1f2e4013c030bdd61ec4e6246b4c",
       "raw_path": "data/raw/921.txt",
@@ -378,6 +412,7 @@
     {
       "author": "Bram Stoker",
       "book_id": 345,
+      "is_dev_work": false,
       "is_test_work": false,
       "processed_path": "data/processed/stoker/345.txt",
       "processed_sha256": "0d92bb6bd385922097e56581405e9c61d6de222f21c29aab006c06dc83e3eaa0",
@@ -389,6 +424,7 @@
     {
       "author": "Bram Stoker",
       "book_id": 10150,
+      "is_dev_work": false,
       "is_test_work": false,
       "processed_path": "data/processed/stoker/10150.txt",
       "processed_sha256": "b675134eabf62d50b419a772845ef34077b34ec74f4189ccc4c698c0f8b96435",
@@ -400,7 +436,8 @@
     {
       "author": "Bram Stoker",
       "book_id": 3781,
-      "is_test_work": false,
+      "is_dev_work": false,
+      "is_test_work": true,
       "processed_path": "data/processed/stoker/3781.txt",
       "processed_sha256": "a712685a722c98c732bebd2add7cfb6e193771af18de8464c55c5df0d547b140",
       "raw_path": "data/raw/3781.txt",
@@ -411,7 +448,8 @@
     {
       "author": "Bram Stoker",
       "book_id": 1188,
-      "is_test_work": true,
+      "is_dev_work": true,
+      "is_test_work": false,
       "processed_path": "data/processed/stoker/1188.txt",
       "processed_sha256": "477fc183a87c510420fb044f39001a13b2f578c9d294905f9cfce174932041b7",
       "raw_path": "data/raw/1188.txt",
@@ -422,6 +460,7 @@
     {
       "author": "Bram Stoker",
       "book_id": 2520,
+      "is_dev_work": false,
       "is_test_work": false,
       "processed_path": "data/processed/stoker/2520.txt",
       "processed_sha256": "81338b67a2a5587982d85fca85e497b9ed53faf41316231d1fd73af546267cbe",
@@ -433,6 +472,7 @@
     {
       "author": "Lewis Carroll",
       "book_id": 11,
+      "is_dev_work": false,
       "is_test_work": false,
       "processed_path": "data/processed/carroll/11.txt",
       "processed_sha256": "3eed54d63c8963b7a7f075f92cd12ea24c22dcd6142b14c763f77c2c02e068e8",
@@ -444,7 +484,8 @@
     {
       "author": "Lewis Carroll",
       "book_id": 12,
-      "is_test_work": true,
+      "is_dev_work": true,
+      "is_test_work": false,
       "processed_path": "data/processed/carroll/12.txt",
       "processed_sha256": "99445561774b078c9a5d1b2e05ba49d2c005a36364f330b996e92d3bf6364760",
       "raw_path": "data/raw/12.txt",
@@ -455,7 +496,8 @@
     {
       "author": "Lewis Carroll",
       "book_id": 13,
-      "is_test_work": false,
+      "is_dev_work": false,
+      "is_test_work": true,
       "processed_path": "data/processed/carroll/13.txt",
       "processed_sha256": "898e059f84565a67cfeee1aa7981f58ee9ef57186c08455b69539cfd991c9d18",
       "raw_path": "data/raw/13.txt",
@@ -466,6 +508,7 @@
     {
       "author": "Lewis Carroll",
       "book_id": 620,
+      "is_dev_work": false,
       "is_test_work": false,
       "processed_path": "data/processed/carroll/620.txt",
       "processed_sha256": "cd60188c5111b68afbea70cdbee9682c2c71638c3f9b19c855f47a2f4f9f78d6",
@@ -477,6 +520,7 @@
     {
       "author": "Charlotte Bront\u00eb",
       "book_id": 1260,
+      "is_dev_work": false,
       "is_test_work": false,
       "processed_path": "data/processed/charlotte_bronte/1260.txt",
       "processed_sha256": "b03763bbde39ae2ccb9ce7cf6b100b465ae069aced14029d98e66de4052048c0",
@@ -488,6 +532,7 @@
     {
       "author": "Charlotte Bront\u00eb",
       "book_id": 9182,
+      "is_dev_work": false,
       "is_test_work": false,
       "processed_path": "data/processed/charlotte_bronte/9182.txt",
       "processed_sha256": "83f99e9d258d3380490cb6fe02ad93cf7dbd01a496904545f19ac128367fff4e",
@@ -499,7 +544,8 @@
     {
       "author": "Charlotte Bront\u00eb",
       "book_id": 30486,
-      "is_test_work": true,
+      "is_dev_work": true,
+      "is_test_work": false,
       "processed_path": "data/processed/charlotte_bronte/30486.txt",
       "processed_sha256": "13fe94f5ea76527d2b7e5cefeb52cba224aefb4b4cfc67e3d8265f0d6ad9ad6d",
       "raw_path": "data/raw/30486.txt",
@@ -510,7 +556,8 @@
     {
       "author": "Charlotte Bront\u00eb",
       "book_id": 1028,
-      "is_test_work": false,
+      "is_dev_work": false,
+      "is_test_work": true,
       "processed_path": "data/processed/charlotte_bronte/1028.txt",
       "processed_sha256": "2461b353f300863c11084e6a225245d78e89d3ec0b4a6d4ebf48bacecb8c201e",
       "raw_path": "data/raw/1028.txt",
@@ -521,6 +568,7 @@
     {
       "author": "Robert Louis Stevenson",
       "book_id": 43,
+      "is_dev_work": false,
       "is_test_work": false,
       "processed_path": "data/processed/stevenson/43.txt",
       "processed_sha256": "f4f2ec3d1daaec7119c14f53ecf5b9d91f1450d3b92751cf384645d2c5ca852a",
@@ -532,7 +580,8 @@
     {
       "author": "Robert Louis Stevenson",
       "book_id": 120,
-      "is_test_work": false,
+      "is_dev_work": false,
+      "is_test_work": true,
       "processed_path": "data/processed/stevenson/120.txt",
       "processed_sha256": "a73299456144866c6e4e97d1cd254705fb2e128c440e7babf93cb01dd47a36b5",
       "raw_path": "data/raw/120.txt",
@@ -543,7 +592,8 @@
     {
       "author": "Robert Louis Stevenson",
       "book_id": 421,
-      "is_test_work": true,
+      "is_dev_work": true,
+      "is_test_work": false,
       "processed_path": "data/processed/stevenson/421.txt",
       "processed_sha256": "fc44bd1fa158a65bb57e9924ef5dbf7ee44ee0f4ee14c91712461e58c79bcfd1",
       "raw_path": "data/raw/421.txt",
@@ -554,6 +604,7 @@
     {
       "author": "Robert Louis Stevenson",
       "book_id": 589,
+      "is_dev_work": false,
       "is_test_work": false,
       "processed_path": "data/processed/stevenson/589.txt",
       "processed_sha256": "f41c8859167c6434b05c0a69d95f61291106e7ebb42a0e2387e5111e394a88ce",
@@ -565,7 +616,8 @@
     {
       "author": "H.G. Wells",
       "book_id": 35,
-      "is_test_work": false,
+      "is_dev_work": false,
+      "is_test_work": true,
       "processed_path": "data/processed/wells/35.txt",
       "processed_sha256": "ad87cd2c90e29b1b342cba7cfb13c50d4ebe207b76e47e5ad34c6495cf63ca2e",
       "raw_path": "data/raw/35.txt",
@@ -576,6 +628,7 @@
     {
       "author": "H.G. Wells",
       "book_id": 36,
+      "is_dev_work": false,
       "is_test_work": false,
       "processed_path": "data/processed/wells/36.txt",
       "processed_sha256": "8e5d56896cc1c3bc0004581c27cd5177bab760367d446bfb6199c126bcafe381",
@@ -587,6 +640,7 @@
     {
       "author": "H.G. Wells",
       "book_id": 5230,
+      "is_dev_work": false,
       "is_test_work": false,
       "processed_path": "data/processed/wells/5230.txt",
       "processed_sha256": "bebfbe299f02f414675b9d3e41a4b94ae280318d2aac9d0654dd9852e8be4b71",
@@ -598,7 +652,8 @@
     {
       "author": "H.G. Wells",
       "book_id": 159,
-      "is_test_work": true,
+      "is_dev_work": true,
+      "is_test_work": false,
       "processed_path": "data/processed/wells/159.txt",
       "processed_sha256": "7bb3d3dbfcb1c37a8d2c0863acf1d0f18123523b4dc2193f798dfd7276cd6471",
       "raw_path": "data/raw/159.txt",
@@ -609,7 +664,8 @@
     {
       "author": "Mary Shelley",
       "book_id": 84,
-      "is_test_work": false,
+      "is_dev_work": false,
+      "is_test_work": true,
       "processed_path": "data/processed/shelley/84.txt",
       "processed_sha256": "cff56b5e85dc851be0cc09fe16b2aeebb3f67a226a0605c8c8582bca4613d920",
       "raw_path": "data/raw/84.txt",
@@ -620,6 +676,7 @@
     {
       "author": "Mary Shelley",
       "book_id": 18247,
+      "is_dev_work": false,
       "is_test_work": false,
       "processed_path": "data/processed/shelley/18247.txt",
       "processed_sha256": "040c9eed3c4ad440fdc741b43052f674913b04dcaadb1226e3c3a4ffbd7896c4",
@@ -631,7 +688,8 @@
     {
       "author": "Mary Shelley",
       "book_id": 15238,
-      "is_test_work": true,
+      "is_dev_work": true,
+      "is_test_work": false,
       "processed_path": "data/processed/shelley/15238.txt",
       "processed_sha256": "05da5dbadcb9d06b13fd61e83271deb3545eadf528b122f4b0f3ff95c29113fe",
       "raw_path": "data/raw/15238.txt",
@@ -642,7 +700,8 @@
     {
       "author": "H.P. Lovecraft",
       "book_id": 68283,
-      "is_test_work": false,
+      "is_dev_work": false,
+      "is_test_work": true,
       "processed_path": "data/processed/lovecraft/68283.txt",
       "processed_sha256": "d8bb276ceaa2b0d1fbb19a13b15f8652800ef62a2ab367434bdc775c419768ba",
       "raw_path": "data/raw/68283.txt",
@@ -653,6 +712,7 @@
     {
       "author": "H.P. Lovecraft",
       "book_id": 70652,
+      "is_dev_work": false,
       "is_test_work": false,
       "processed_path": "data/processed/lovecraft/70652.txt",
       "processed_sha256": "8510f2364d3aefffb94cd7fe09276e7b9224f444f0972214145a7d26175dfd6f",
@@ -664,6 +724,7 @@
     {
       "author": "H.P. Lovecraft",
       "book_id": 50133,
+      "is_dev_work": false,
       "is_test_work": false,
       "processed_path": "data/processed/lovecraft/50133.txt",
       "processed_sha256": "213e14e9a87f69295d00103a66e664e1526e8497f4ff1f5d468552dc685d4782",
@@ -675,7 +736,8 @@
     {
       "author": "H.P. Lovecraft",
       "book_id": 31469,
-      "is_test_work": true,
+      "is_dev_work": true,
+      "is_test_work": false,
       "processed_path": "data/processed/lovecraft/31469.txt",
       "processed_sha256": "5f92dbfd46b75026ccee2ea4c7cb1ef8ad17a1ed139716fb7a60d2adab6e7a6b",
       "raw_path": "data/raw/31469.txt",
@@ -686,6 +748,7 @@
     {
       "author": "H.P. Lovecraft",
       "book_id": 73181,
+      "is_dev_work": false,
       "is_test_work": false,
       "processed_path": "data/processed/lovecraft/73181.txt",
       "processed_sha256": "178c4d609aa39323648a4e7a8f7505901a73cd59b939daa446485566fb35eb04",
@@ -693,6 +756,18 @@
       "raw_sha256": "40f9986b75c3c653d3e9ab8299d5b36b592b55532fee828a57e54a639f76c94a",
       "slug": "lovecraft",
       "title": "The Shadow over Innsmouth"
+    },
+    {
+      "author": "H.P. Lovecraft",
+      "book_id": 73547,
+      "is_dev_work": false,
+      "is_test_work": false,
+      "processed_path": "data/processed/lovecraft/73547.txt",
+      "processed_sha256": "70a9cefea503cb464397c300a7f7b4b7f5bd9ac5c0230440ccc8e754a8560e29",
+      "raw_path": "data/raw/73547.txt",
+      "raw_sha256": "d9213bce05f0ae4c91e63e407c8663e6bcdd89ba96c5aa39f5153300824c9ffb",
+      "slug": "lovecraft",
+      "title": "The Case of Charles Dexter Ward"
     }
   ]
 }

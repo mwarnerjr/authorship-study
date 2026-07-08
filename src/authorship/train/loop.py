@@ -3,7 +3,16 @@
 A snapshot is captured whenever validation accuracy hits a new best, on a
 fixed epoch interval regardless of best-ness (so there's a real learning-
 progression trail even between best-checkpoints), and always on the final
-epoch (which also reports held-out test accuracy).
+epoch (which also reports held-out dev accuracy).
+
+Deliberately never loads the test split at all -- `build_excerpts` returns
+it, but it's discarded immediately below. The only code path allowed to
+touch test data is `authorship.eval.final_eval`, run once after training,
+against a frozen snapshot. See docs/project-journal.md section 9 for why
+this separation exists: dev_work is evaluated repeatedly here and used to
+make decisions (which is fine for a dev set, and exactly what it's for),
+but test_work must never be looked at during training/development or it
+stops being a valid unbiased test set.
 """
 
 from __future__ import annotations
@@ -25,47 +34,13 @@ from authorship.data.dataset import (
 from authorship.data.manifest import load_manifest
 from authorship.model.transformer import AuthorshipTransformer
 from authorship.train.device import get_device
+from authorship.train.evaluate import evaluate_model
 from authorship.train.seed import set_seed
 from authorship.train.snapshot import save_snapshot
 
 
 def load_training_config(path: Path) -> dict:
     return yaml.safe_load(Path(path).read_text())
-
-
-def _evaluate(model, loader, device, label_names) -> dict:
-    model.eval()
-    total_loss = 0.0
-    total_correct = 0
-    total_count = 0
-    per_author_correct = {name: 0 for name in label_names}
-    per_author_total = {name: 0 for name in label_names}
-    criterion = nn.CrossEntropyLoss()
-
-    with torch.no_grad():
-        for input_ids, labels in loader:
-            input_ids, labels = input_ids.to(device), labels.to(device)
-            logits = model(input_ids)
-            loss = criterion(logits, labels)
-            total_loss += loss.item() * labels.size(0)
-            preds = logits.argmax(dim=1)
-            correct = preds == labels
-            total_correct += correct.sum().item()
-            total_count += labels.size(0)
-            for label_id, is_correct in zip(labels.tolist(), correct.tolist()):
-                name = label_names[label_id]
-                per_author_total[name] += 1
-                per_author_correct[name] += int(is_correct)
-
-    per_author_accuracy = {
-        name: (per_author_correct[name] / per_author_total[name]) if per_author_total[name] else None
-        for name in label_names
-    }
-    return {
-        "loss": total_loss / total_count,
-        "accuracy": total_correct / total_count,
-        "per_author_accuracy": per_author_accuracy,
-    }
 
 
 def run_training(training_config_path: Path, run_id: str) -> Path:
@@ -77,7 +52,10 @@ def run_training(training_config_path: Path, run_id: str) -> Path:
     processed_dir = Path(config["data"]["processed_dir"])
     chunk_size = config["data"]["chunk_size_tokens"]
 
-    trainval, test_excerpts, label_names = build_excerpts(authors_cfg, processed_dir, chunk_size)
+    trainval, dev_excerpts, _test_excerpts_unused, label_names = build_excerpts(
+        authors_cfg, processed_dir, chunk_size
+    )
+    del _test_excerpts_unused  # never touch test data during training -- see module docstring
     train_excerpts, val_excerpts = split_train_val(
         trainval, config["data"]["val_fraction"], config["seed"]
     )
@@ -86,12 +64,12 @@ def run_training(training_config_path: Path, run_id: str) -> Path:
     max_seq_len = config["model"]["max_seq_len"]
     train_ds = AuthorshipDataset(train_excerpts, vocab, max_seq_len)
     val_ds = AuthorshipDataset(val_excerpts, vocab, max_seq_len)
-    test_ds = AuthorshipDataset(test_excerpts, vocab, max_seq_len)
+    dev_ds = AuthorshipDataset(dev_excerpts, vocab, max_seq_len)
 
     batch_size = config["train"]["batch_size"]
     train_loader = DataLoader(train_ds, batch_size=batch_size, shuffle=True)
     val_loader = DataLoader(val_ds, batch_size=batch_size)
-    test_loader = DataLoader(test_ds, batch_size=batch_size)
+    dev_loader = DataLoader(dev_ds, batch_size=batch_size)
 
     model = AuthorshipTransformer(
         vocab_size=len(vocab),
@@ -122,7 +100,7 @@ def run_training(training_config_path: Path, run_id: str) -> Path:
     best_val_accuracy = -1.0
 
     print(
-        f"train={len(train_excerpts)} val={len(val_excerpts)} test={len(test_excerpts)} "
+        f"train={len(train_excerpts)} val={len(val_excerpts)} dev={len(dev_excerpts)} "
         f"vocab={len(vocab)} device={device}",
         flush=True,
     )
@@ -141,7 +119,7 @@ def run_training(training_config_path: Path, run_id: str) -> Path:
             epoch_loss += loss.item() * labels.size(0)
             epoch_count += labels.size(0)
 
-        val_metrics = _evaluate(model, val_loader, device, label_names)
+        val_metrics = evaluate_model(model, val_loader, device, label_names)
         train_loss = epoch_loss / epoch_count
 
         metrics = {
@@ -167,13 +145,15 @@ def run_training(training_config_path: Path, run_id: str) -> Path:
             # Evaluated at every captured milestone, not just the final epoch:
             # val accuracy alone hides overfitting to book-specific content
             # rather than authorial style (val excerpts share works with
-            # train). The held-out-work test trend across snapshots is the
+            # train). The held-out dev-work trend across snapshots is the
             # signal that actually shows whether the model is learning
             # transferable style or just memorizing training documents.
-            test_metrics = _evaluate(model, test_loader, device, label_names)
-            metrics["test_accuracy"] = test_metrics["accuracy"]
-            metrics["per_author_test_accuracy"] = test_metrics["per_author_accuracy"]
-            print(f"  held-out test_acc={test_metrics['accuracy']:.2%}", flush=True)
+            # This is dev_work, NOT test_work -- test data is never loaded
+            # in this module at all (see docstring at top of file).
+            dev_metrics = evaluate_model(model, dev_loader, device, label_names)
+            metrics["dev_accuracy"] = dev_metrics["accuracy"]
+            metrics["per_author_dev_accuracy"] = dev_metrics["per_author_accuracy"]
+            print(f"  held-out dev_acc={dev_metrics['accuracy']:.2%}", flush=True)
 
             reason = "best" if is_best else ("final" if is_final else "periodic")
             snap_name = f"{run_id}_epoch{epoch:03d}_{reason}"

@@ -428,16 +428,150 @@ code.
 
 ---
 
-## 8. Updated interview question map
+## 9. Phase 2b: the val/dev/test methodology fix
+
+### 9.1 The critique
+
+After Phase 2 shipped, a colleague reviewing the journal flagged
+something sharper than a naming nitpick: "test" in this project doesn't
+mean what "test set" conventionally means. By ML convention, a test set
+earns its unbiased status by being touched *exactly once*, after every
+architecture/hyperparameter/threshold/dataset decision is already
+frozen. What this project called `test_work` was a genuinely held-out
+*document* (correct), but it was evaluated at every snapshot throughout
+training and repeatedly used to make decisions: diagnosing why Poe
+scored 0%, deciding to swap him for Kipling, and tuning the overfitting
+detector's `min_gap_widening` threshold by looking directly at computed
+values from those same runs. Held-out content + repeated inspection +
+decisions made in response to it = a dev set, not a test set, regardless
+of what the code called it. Every number reported as "test accuracy" in
+sections 5 and 7 was, honestly, a dev-set number.
+
+### 9.2 The fix: a real three-way split, enforced by the tool itself
+
+Introduced a second held-out role per author in `configs/authors.yaml`:
+`dev_work` (the old `test_work`, renamed -- inspected repeatedly during
+development, exactly as before) and a new `test_work` (held out from
+training *and* from all development-time evaluation). The training loop
+(`train/loop.py`) now discards the test split the moment `build_excerpts`
+returns it -- it's structurally never loaded into a DataLoader there, so
+training code has no path to touch it even by accident.
+
+The only code allowed to see test data is a new module,
+`src/authorship/eval/final_eval.py`, run via `authorship-final-eval`.
+It reconstructs the exact training-time vocab (same config, same seed,
+deterministic), loads a frozen snapshot's weights, and evaluates once.
+The tool enforces the "look once" discipline itself rather than trusting
+memory: it refuses to overwrite an existing `FINAL_TEST_REPORT.md`
+unless `--force` is passed, with a message explaining that re-running
+after seeing a result is exactly the kind of repeated peeking that
+compromises a test set's validity. Before running it, the snapshot
+selection rule was declared up front, before looking at anything: always
+the final epoch, no cherry-picking a "better-looking" earlier
+checkpoint.
+
+### 9.3 Repartitioning the corpus without breaking the sufficiency gate
+
+Freeing up a second held-out work per author meant re-checking
+`min_train_words` against a now-smaller training pool for all 15
+authors. Most could simply have one existing training work reassigned to
+`test_work` with room to spare. Two couldn't:
+
+- **Lewis Carroll**: non-dev pool is only 96,574 words total; holding out
+  *any* second work still left too little to train on except one -- *The
+  Hunting of the Snark* (~5,200 words, a narrative poem). Only that
+  option cleared the floor, which means Carroll's test set is now tiny
+  (a handful of excerpts) -- a real, disclosed limitation, not a hidden one.
+- **H.P. Lovecraft**: non-dev pool is 86,088 words; even holding out the
+  *smallest* of the four remaining stories left training 862 words short
+  of the floor. Needed a genuinely new work. Added *The Case of Charles
+  Dexter Ward* (44,881 words, sole-authored, verified clean) rather than
+  lower the bar.
+- **Mary Shelley** stayed at 3 works: a candidate 4th
+  ("Tales and Stories: Now First Collected", id 56665) was rejected after
+  inspection -- it carries a multi-thousand-word critical introduction by
+  Richard Garnett, the identical non-authorial-preface contamination risk
+  as the original Austen/Saintsbury problem from Phase 1, with no plainer
+  edition available. Accepted a disclosed limitation instead: Shelley now
+  trains on a single document (*The Last Man*, 174,621 words -- still
+  comfortably over the floor, just with no second training document to
+  average style over).
+
+### 9.4 Retrained, then evaluated once: the numbers roughly held up
+
+Retrained fresh (`full_run_v4`) with test data completely unseen during
+training. Final epoch dev accuracy: 41.77% -- in the same range as the
+Phase 2 numbers. Then ran `authorship-final-eval` exactly once: **44.83%
+true test accuracy.** Close to the dev-based estimate, which is
+reassuring at the aggregate level -- but the per-author breakdown tells
+a completely different story (next section).
+
+### 9.5 The real finding: per-author dev accuracy doesn't predict per-author test accuracy
+
+Lined up per-author dev accuracy (repeatedly-inspected, from training)
+against per-author test accuracy (the one-time blind number) for the
+same model:
+
+| Author | Dev acc | Test acc | Delta |
+|---|---:|---:|---:|
+| Lewis Carroll | 96.75% | 9.52% | -87.2pp |
+| Robert Louis Stevenson | 78.40% | 12.59% | -65.8pp |
+| Rudyard Kipling | 66.93% | 2.94% | -64.0pp |
+| Charlotte Brontë | 2.82% | 67.13% | +64.3pp |
+| Nathaniel Hawthorne | 16.40% | 75.47% | +59.1pp |
+| Mark Twain | 59.53% | 22.15% | -37.4pp |
+
+(full table in `reports/latest/index.md`). The **Pearson correlation
+across all 15 authors is -0.198** -- essentially zero, if anything
+slightly negative. Carroll looked like the model's best generalizer on
+dev and is nearly its worst on test. Hawthorne and Charlotte Brontë
+looked like near-total failures on dev and are among the best performers
+on test. This is close to a complete rank inversion, not just noise
+around a real signal.
+
+Why: this project holds out exactly *one* document per author for dev
+and a *different* one for test. Per-author accuracy is then really
+measuring "how well does this specific held-out book match the training
+books' style/vocabulary" -- a property of *which document got picked*,
+not a stable property of "how consistent is this author's voice."
+Carroll's dev work (*Through the Looking-Glass*) apparently resembles
+his training works closely; his test work (a 5,200-word nonsense poem,
+already flagged in 9.3 as a thin, atypical sample) does not, and
+vanishingly few excerpts means the number is doubly noisy. Some of the
+inversions have a legible cause like that; others (Kipling's collapse,
+Stevenson's collapse) don't have an obvious one from inspection alone --
+which is itself the point: single-document per-author evaluation has
+enough variance that "this author generalizes well" conclusions drawn in
+Phase 2 (e.g. "Kipling works great, 71% dev accuracy!") were substantially
+an artifact of which one book got held out, not a measured property of
+the author's style consistency. The aggregate number (44.83%) is stable
+because averaging over 15 authors' worth of excerpts washes out
+individual noisy documents -- but it was never safe to read the
+per-author breakdown as author-level ground truth, and Phase 2's
+narrative around which authors "generalize well" should be read with
+that in mind.
+
+**This wasn't available to notice before this fix.** With only a dev set
+being inspected, there was no second, independent held-out document per
+author to compare against -- the inversion is only visible because a true
+test set now exists. Natural next step, not done here (real scope
+expansion, not a quick follow-up): rotate which work is held out per
+author across multiple training runs (a per-author cross-validation),
+and report a per-author accuracy *distribution* instead of a single
+number, before trusting any individual author's generalization story.
+
+---
+
+## 10. Updated interview question map
 
 - "Walk me through your train/val/test split and why it's not a simple
-  random split." -> section 3.1 + 5.
+  random split." -> section 3.1 + 5 + 9 (the split evolved twice).
 - "Tell me about a time you found a bug that wasn't in your code." ->
   4.1 (network), 4.3 (ambient env var), 4.7 (mirror's own cert).
 - "How do you make an ML pipeline reproducible?" -> section 3.4 (snapshot
   contents), plus data manifest hashing (`data/manifest.py`).
-- "Tell me about a time a metric was misleading." -> section 5, and 7.3's
-  first bug (a *monitoring* metric that was itself misleading).
+- "Tell me about a time a metric was misleading." -> section 5, 7.3's
+  first bug, and 9.5 (a whole additional layer of the same lesson).
 - "How do you handle messy real-world data?" -> section 4.5, and the
   judgment call between a general rule vs. picking a cleaner source.
 - "How do you debug something that looks hung?" -> section 4.4.
@@ -450,3 +584,16 @@ code.
 - "Tell me about a bug in your own monitoring/observability code." ->
   section 7.3 -- both bugs, and why passing tests didn't catch them
   (the tests encoded the same wrong assumption as the code).
+- "What's the difference between a dev set and a test set, really?" ->
+  section 9.1-9.2, with a concrete example of the difference mattering,
+  not just the textbook definition.
+- "How do you enforce a process discipline (like 'evaluate this once')
+  in code rather than trusting people to remember?" -> section 9.2, the
+  `authorship-final-eval` re-run guard.
+- "Tell me about a time you were wrong about a model's behavior." ->
+  section 9.5 -- Phase 2's "Kipling generalizes great" conclusion, which
+  a true test set mostly refuted.
+- "How much do you trust a single held-out evaluation?" -> section 9.5,
+  directly -- a Pearson correlation of -0.198 between two different
+  held-out documents for the same authors is a concrete, quantified
+  answer to "not much, at the per-author level, with n=1 document."

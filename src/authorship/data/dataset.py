@@ -1,12 +1,18 @@
-"""Tokenization, vocabulary, chunking, and the work-level train/val/test
+"""Tokenization, vocabulary, chunking, and the work-level train/dev/test
 split used to build PyTorch datasets for the authorship classifier.
 
-Split design: for each author, one pinned work (`test_work` in
-configs/authors.yaml) is held out entirely -- its excerpts never appear in
-train or val. This measures generalization to the author's style on unseen
-text, not memorization of specific passages. Val is a random (seeded) split
-of excerpts drawn only from the *training* works, used to track progress
-and trigger snapshots during training.
+Split design: for each author, two pinned works are held out entirely --
+their excerpts never appear in training:
+  - `dev_work`: evaluated repeatedly *during* training/development, to
+    track progress, pick snapshots, and diagnose problems. Because it's
+    inspected repeatedly and used to make decisions, it is NOT a valid
+    unbiased test set, even though it's a genuinely unseen document.
+  - `test_work`: held out from training AND from all development-time
+    evaluation. Only `authorship-final-eval` touches it, exactly once,
+    after everything else is frozen -- see src/authorship/eval/final_eval.py.
+Val is a random (seeded) split of excerpts drawn only from the
+*remaining training* works, used to track in-sample progress and trigger
+snapshots during training.
 """
 
 from __future__ import annotations
@@ -59,31 +65,38 @@ def _processed_path(processed_dir: Path, slug: str, book_id: int) -> Path:
 
 def build_excerpts(
     authors_cfg: dict, processed_dir: Path, chunk_size: int
-) -> tuple[list[Excerpt], list[Excerpt], list[str]]:
-    """Return (train_and_val_excerpts, test_excerpts, label_names).
+) -> tuple[list[Excerpt], list[Excerpt], list[Excerpt], list[str]]:
+    """Return (train_and_val_excerpts, dev_excerpts, test_excerpts, label_names).
 
     label_names is ordered to match config order -- that order is fixed
     across runs and recorded in every snapshot's hparams.
     """
     label_names = [a["name"] for a in authors_cfg["authors"]]
     trainval: list[Excerpt] = []
+    dev: list[Excerpt] = []
     test: list[Excerpt] = []
 
     for label, author in enumerate(authors_cfg["authors"]):
         slug = author["slug"]
+        dev_work_id = author["dev_work"]
         test_work_id = author["test_work"]
         for work in author["works"]:
             book_id = work["book_id"]
             text = _processed_path(processed_dir, slug, book_id).read_text(encoding="utf-8")
             tokens = tokenize(text)
             chunks = chunk_tokens(tokens, chunk_size)
-            bucket = test if book_id == test_work_id else trainval
+            if book_id == dev_work_id:
+                bucket = dev
+            elif book_id == test_work_id:
+                bucket = test
+            else:
+                bucket = trainval
             bucket.extend(
                 Excerpt(tokens=c, label=label, author=author["name"], book_id=book_id)
                 for c in chunks
             )
 
-    return trainval, test, label_names
+    return trainval, dev, test, label_names
 
 
 def split_train_val(

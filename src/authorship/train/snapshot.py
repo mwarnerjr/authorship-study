@@ -49,18 +49,22 @@ def render_report(run_id: str, hparams: dict, metrics: dict, env: dict) -> str:
     lines.append(f"- Train loss: {_fmt_float(metrics.get('train_loss'))}")
     lines.append(f"- Val loss: {_fmt_float(metrics.get('val_loss'))}")
     lines.append(f"- Val accuracy: {_fmt_pct(metrics.get('val_accuracy'))}")
-    if metrics.get("test_accuracy") is not None:
-        lines.append(f"- Held-out test accuracy: {_fmt_pct(metrics['test_accuracy'])}")
+    if metrics.get("dev_accuracy") is not None:
+        lines.append(f"- Held-out dev accuracy: {_fmt_pct(metrics['dev_accuracy'])}")
+        lines.append(
+            "  (repeatedly-inspected monitoring set, NOT a blind test set -- "
+            "see `authorship-final-eval` for the one-time true test number)"
+        )
 
     lines.append("")
     lines.append("## Per-author validation accuracy")
     for author, acc in sorted((metrics.get("per_author_val_accuracy") or {}).items()):
         lines.append(f"- {author}: {_fmt_pct(acc)}")
 
-    if metrics.get("per_author_test_accuracy"):
+    if metrics.get("per_author_dev_accuracy"):
         lines.append("")
-        lines.append("## Per-author held-out test accuracy")
-        for author, acc in sorted(metrics["per_author_test_accuracy"].items()):
+        lines.append("## Per-author held-out dev accuracy")
+        for author, acc in sorted(metrics["per_author_dev_accuracy"].items()):
             lines.append(f"- {author}: {_fmt_pct(acc)}")
 
     lines.append("")
