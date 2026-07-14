@@ -23,12 +23,21 @@ dev = [
 monitor = [
     "matplotlib>=3.7",
 ]
+baseline = [
+    "scikit-learn>=1.3",
+]
 
 [project.scripts]
 authorship-ingest = "authorship.cli:ingest_main"
 authorship-train = "authorship.cli:train_main"
 authorship-monitor = "authorship.cli:monitor_main"
 authorship-final-eval = "authorship.cli:final_eval_main"
+authorship-diagnose-shortcuts = "authorship.cli:diagnose_shortcuts_main"
+authorship-cv = "authorship.cli:cv_main"
+authorship-baseline-train = "authorship.cli:baseline_train_main"
+authorship-baseline-final-eval = "authorship.cli:baseline_final_eval_main"
+authorship-delta-train = "authorship.cli:delta_train_main"
+authorship-delta-final-eval = "authorship.cli:delta_final_eval_main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

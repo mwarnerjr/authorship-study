@@ -10,6 +10,15 @@ data:
   chunk_size_tokens: 300      # non-overlapping excerpt length
   max_vocab_size: 20000
   val_fraction: 0.1           # fraction of *train-work* excerpts held out for validation
+  # Caps any single training work at this many excerpts, so one long book
+  # can't dominate an author's learned representation (e.g. Melville's
+  # Moby-Dick was 68% of his training pool before this). Authors with
+  # only 1 training work are exempted (nothing to balance against), and
+  # any author who'd drop below min_train_words after capping is
+  # exempted too -- see src/authorship/data/capping.py. Chosen so most
+  # authors' smaller works are untouched (none exceed 400 excerpts) while
+  # every multi-work author with a dominant long work gets rebalanced.
+  max_excerpts_per_work: 400
 
 model:
   d_model: 256

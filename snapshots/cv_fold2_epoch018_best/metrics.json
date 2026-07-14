@@ -1,0 +1,41 @@
+{
+  "dev_accuracy": 0.3167739957068384,
+  "epoch": 18,
+  "per_author_dev_accuracy": {
+    "Arthur Conan Doyle": 0.7869822485207101,
+    "Bram Stoker": 0.23501199040767387,
+    "Charles Dickens": 0.593905031892275,
+    "Charlotte Bront\u00eb": 0.010845986984815618,
+    "H.G. Wells": 0.3520408163265306,
+    "H.P. Lovecraft": 0.7712418300653595,
+    "Herman Melville": 0.01707317073170732,
+    "Jane Austen": 0.1460446247464503,
+    "Lewis Carroll": 0.9512195121951219,
+    "Mark Twain": 0.37353433835845895,
+    "Mary Shelley": 0.2430939226519337,
+    "Nathaniel Hawthorne": 0.10283687943262411,
+    "Oscar Wilde": 0.390625,
+    "Robert Louis Stevenson": 0.5594936708860759,
+    "Rudyard Kipling": 0.07728337236533958
+  },
+  "per_author_val_accuracy": {
+    "Arthur Conan Doyle": 0.9439252336448598,
+    "Bram Stoker": 0.8452380952380952,
+    "Charles Dickens": 0.976,
+    "Charlotte Bront\u00eb": 0.9605263157894737,
+    "H.G. Wells": 0.9444444444444444,
+    "H.P. Lovecraft": 1.0,
+    "Herman Melville": 0.896551724137931,
+    "Jane Austen": 0.9857142857142858,
+    "Lewis Carroll": 1.0,
+    "Mark Twain": 0.88,
+    "Mary Shelley": 0.9538461538461539,
+    "Nathaniel Hawthorne": 0.9206349206349206,
+    "Oscar Wilde": 0.9607843137254902,
+    "Robert Louis Stevenson": 0.8536585365853658,
+    "Rudyard Kipling": 1.0
+  },
+  "train_loss": 0.01403531278220713,
+  "val_accuracy": 0.93812375249501,
+  "val_loss": 0.27030771002619564
+}

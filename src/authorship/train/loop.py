@@ -52,8 +52,26 @@ def run_training(training_config_path: Path, run_id: str) -> Path:
     processed_dir = Path(config["data"]["processed_dir"])
     chunk_size = config["data"]["chunk_size_tokens"]
 
+    shortcut_vocab = None
+    if config["data"].get("delexicalize"):
+        from authorship.data.delexicalize import build_shortcut_vocab
+
+        shortcut_vocab = build_shortcut_vocab(
+            authors_cfg,
+            processed_dir,
+            top_k=config["data"].get("delexicalize_top_k", 200),
+            min_count=config["data"].get("delexicalize_min_count", 5),
+            exclude_top_n_global=config["data"].get("delexicalize_exclude_top_n_global", 150),
+        )
+
     trainval, dev_excerpts, _test_excerpts_unused, label_names = build_excerpts(
-        authors_cfg, processed_dir, chunk_size
+        authors_cfg,
+        processed_dir,
+        chunk_size,
+        max_excerpts_per_work=config["data"].get("max_excerpts_per_work"),
+        min_train_words=authors_cfg.get("min_train_words"),
+        seed=config["seed"],
+        shortcut_vocab=shortcut_vocab,
     )
     del _test_excerpts_unused  # never touch test data during training -- see module docstring
     train_excerpts, val_excerpts = split_train_val(
@@ -92,7 +110,13 @@ def run_training(training_config_path: Path, run_id: str) -> Path:
     data_manifest_path = processed_dir.parent / "manifest.json"
     data_manifest = load_manifest(data_manifest_path) if data_manifest_path.exists() else {}
 
-    hparams = {**config, "vocab_size": len(vocab), "label_names": label_names}
+    hparams = {
+        **config,
+        "vocab_size": len(vocab),
+        "label_names": label_names,
+        "delexicalize": shortcut_vocab is not None,
+        "shortcut_vocab_size": len(shortcut_vocab) if shortcut_vocab is not None else 0,
+    }
 
     snapshots_dir = Path(config["train"]["snapshots_dir"])
     snapshot_every = config["train"]["snapshot_every_n_epochs"]

@@ -17,19 +17,31 @@ def _processed_path(processed_dir: Path, slug: str, book_id: int) -> Path:
     return Path(processed_dir) / slug / f"{book_id}.txt"
 
 
-def author_train_word_count(author: dict, processed_dir: Path) -> int:
-    """Word count across an author's works, excluding the held-out dev_work
-    and test_work (neither may contribute to training)."""
-    held_out = {author["dev_work"], author["test_work"]}
+def training_word_count_for(
+    author: dict, processed_dir: Path, excluded_book_ids: set[int]
+) -> int:
+    """Word count across an author's works, excluding an arbitrary set of
+    book_ids. General primitive behind `author_train_word_count` (which
+    excludes dev_work/test_work) and reused by validation-cycling fold
+    planning (which excludes whatever work a given fold rotates in as
+    dev, plus test_work)."""
     total = 0
     for work in author["works"]:
-        if work["book_id"] in held_out:
+        if work["book_id"] in excluded_book_ids:
             continue
         text = _processed_path(processed_dir, author["slug"], work["book_id"]).read_text(
             encoding="utf-8"
         )
         total += len(text.split())
     return total
+
+
+def author_train_word_count(author: dict, processed_dir: Path) -> int:
+    """Word count across an author's works, excluding the held-out dev_work
+    and test_work (neither may contribute to training)."""
+    return training_word_count_for(
+        author, processed_dir, {author["dev_work"], author["test_work"]}
+    )
 
 
 def check_sufficiency(authors_cfg: dict, processed_dir: Path) -> list[str]:

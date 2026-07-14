@@ -54,7 +54,8 @@ def render_final_report(result: dict) -> str:
         "",
         f"- Snapshot: {result['snapshot_dir']}",
         f"- Test accuracy: {result['test_accuracy']:.2%}",
-        f"- Test loss: {result['test_loss']:.4f}",
+        "- Test loss: "
+        + ("n/a (not applicable for this model type)" if result["test_loss"] is None else f"{result['test_loss']:.4f}"),
         "",
         "## Per-author test accuracy",
     ]
@@ -83,10 +84,28 @@ def run_final_evaluation(
     processed_dir = Path(config["data"]["processed_dir"])
     chunk_size = config["data"]["chunk_size_tokens"]
 
+    shortcut_vocab = None
+    if config["data"].get("delexicalize"):
+        from authorship.data.delexicalize import build_shortcut_vocab
+
+        shortcut_vocab = build_shortcut_vocab(
+            authors_cfg,
+            processed_dir,
+            top_k=config["data"].get("delexicalize_top_k", 200),
+            min_count=config["data"].get("delexicalize_min_count", 5),
+            exclude_top_n_global=config["data"].get("delexicalize_exclude_top_n_global", 150),
+        )
+
     # Reconstruct the exact training-time train/vocab split -- deterministic
     # given the same config + seed -- so token ids match the frozen model.
     trainval, _dev_excerpts, test_excerpts, label_names = build_excerpts(
-        authors_cfg, processed_dir, chunk_size
+        authors_cfg,
+        processed_dir,
+        chunk_size,
+        max_excerpts_per_work=config["data"].get("max_excerpts_per_work"),
+        min_train_words=authors_cfg.get("min_train_words"),
+        seed=config["seed"],
+        shortcut_vocab=shortcut_vocab,
     )
     train_excerpts, _val_excerpts = split_train_val(
         trainval, config["data"]["val_fraction"], config["seed"]

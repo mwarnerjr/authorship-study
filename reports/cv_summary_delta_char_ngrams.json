@@ -1,0 +1,487 @@
+[
+  {
+    "decisions": {
+      "Arthur Conan Doyle": {
+        "dev_work_used": 834,
+        "reason": "rotated to candidate 1/4",
+        "rotated": true
+      },
+      "Bram Stoker": {
+        "dev_work_used": 345,
+        "reason": "rotated to candidate 1/4",
+        "rotated": true
+      },
+      "Charles Dickens": {
+        "dev_work_used": 98,
+        "reason": "rotated to candidate 1/4",
+        "rotated": true
+      },
+      "Charlotte Bront\u00eb": {
+        "dev_work_used": 1260,
+        "reason": "rotated to candidate 1/3",
+        "rotated": true
+      },
+      "H.G. Wells": {
+        "dev_work_used": 36,
+        "reason": "rotated to candidate 1/3",
+        "rotated": true
+      },
+      "H.P. Lovecraft": {
+        "dev_work_used": 31469,
+        "reason": "rotated to candidate 1/5",
+        "rotated": true
+      },
+      "Herman Melville": {
+        "dev_work_used": 1900,
+        "reason": "rotated to candidate 1/3",
+        "rotated": true
+      },
+      "Jane Austen": {
+        "dev_work_used": 121,
+        "reason": "rotated to candidate 1/3",
+        "rotated": true
+      },
+      "Lewis Carroll": {
+        "dev_work_used": 11,
+        "reason": "rotated to candidate 1/3",
+        "rotated": true
+      },
+      "Mark Twain": {
+        "dev_work_used": 76,
+        "reason": "rotated to candidate 1/3",
+        "rotated": true
+      },
+      "Mary Shelley": {
+        "dev_work_used": 15238,
+        "reason": "rotated to candidate 1/2",
+        "rotated": true
+      },
+      "Nathaniel Hawthorne": {
+        "dev_work_used": 33,
+        "reason": "rotated to candidate 1/3",
+        "rotated": true
+      },
+      "Oscar Wilde": {
+        "dev_work_used": 902,
+        "reason": "candidate dev_work 174 would leave 74,838 training words, below the 75,000 floor -- kept original dev_work",
+        "rotated": false
+      },
+      "Robert Louis Stevenson": {
+        "dev_work_used": 43,
+        "reason": "rotated to candidate 1/3",
+        "rotated": true
+      },
+      "Rudyard Kipling": {
+        "dev_work_used": 236,
+        "reason": "rotated to candidate 1/3",
+        "rotated": true
+      }
+    },
+    "fold_index": 0,
+    "per_author_dev_accuracy": {
+      "Arthur Conan Doyle": 0.4081081081081081,
+      "Bram Stoker": 0.09448818897637795,
+      "Charles Dickens": 0.13528336380255943,
+      "Charlotte Bront\u00eb": 0.4993324432576769,
+      "H.G. Wells": 0.3448275862068966,
+      "H.P. Lovecraft": 0.8048780487804879,
+      "Herman Melville": 0.041379310344827586,
+      "Jane Austen": 0.43521594684385384,
+      "Lewis Carroll": 0.6666666666666666,
+      "Mark Twain": 0.44175824175824174,
+      "Mary Shelley": 0.055248618784530384,
+      "Nathaniel Hawthorne": 0.6717325227963525,
+      "Oscar Wilde": 0.109375,
+      "Robert Louis Stevenson": 0.039603960396039604,
+      "Rudyard Kipling": 0.5270935960591133
+    }
+  },
+  {
+    "decisions": {
+      "Arthur Conan Doyle": {
+        "dev_work_used": 1661,
+        "reason": "rotated to candidate 2/4",
+        "rotated": true
+      },
+      "Bram Stoker": {
+        "dev_work_used": 1188,
+        "reason": "rotated to candidate 2/4",
+        "rotated": true
+      },
+      "Charles Dickens": {
+        "dev_work_used": 766,
+        "reason": "rotated to candidate 2/4",
+        "rotated": true
+      },
+      "Charlotte Bront\u00eb": {
+        "dev_work_used": 9182,
+        "reason": "rotated to candidate 2/3",
+        "rotated": true
+      },
+      "H.G. Wells": {
+        "dev_work_used": 159,
+        "reason": "rotated to candidate 2/3",
+        "rotated": true
+      },
+      "H.P. Lovecraft": {
+        "dev_work_used": 50133,
+        "reason": "rotated to candidate 2/5",
+        "rotated": true
+      },
+      "Herman Melville": {
+        "dev_work_used": 2701,
+        "reason": "rotated to candidate 2/3",
+        "rotated": true
+      },
+      "Jane Austen": {
+        "dev_work_used": 158,
+        "reason": "rotated to candidate 2/3",
+        "rotated": true
+      },
+      "Lewis Carroll": {
+        "dev_work_used": 12,
+        "reason": "rotated to candidate 2/3",
+        "rotated": true
+      },
+      "Mark Twain": {
+        "dev_work_used": 86,
+        "reason": "rotated to candidate 2/3",
+        "rotated": true
+      },
+      "Mary Shelley": {
+        "dev_work_used": 15238,
+        "reason": "candidate dev_work 18247 would leave 48,044 training words, below the 75,000 floor -- kept original dev_work",
+        "rotated": false
+      },
+      "Nathaniel Hawthorne": {
+        "dev_work_used": 2081,
+        "reason": "rotated to candidate 2/3",
+        "rotated": true
+      },
+      "Oscar Wilde": {
+        "dev_work_used": 887,
+        "reason": "rotated to candidate 2/3",
+        "rotated": true
+      },
+      "Robert Louis Stevenson": {
+        "dev_work_used": 421,
+        "reason": "rotated to candidate 2/3",
+        "rotated": true
+      },
+      "Rudyard Kipling": {
+        "dev_work_used": 1937,
+        "reason": "rotated to candidate 2/3",
+        "rotated": true
+      }
+    },
+    "fold_index": 1,
+    "per_author_dev_accuracy": {
+      "Arthur Conan Doyle": 0.2800982800982801,
+      "Bram Stoker": 0.14864864864864866,
+      "Charles Dickens": 0.3022774327122153,
+      "Charlotte Bront\u00eb": 0.5089058524173028,
+      "H.G. Wells": 0.47674418604651164,
+      "H.P. Lovecraft": 0.7428571428571429,
+      "Herman Melville": 0.4518002322880372,
+      "Jane Austen": 0.5510204081632653,
+      "Lewis Carroll": 0.7886178861788617,
+      "Mark Twain": 0.3008474576271186,
+      "Mary Shelley": 0.027624309392265192,
+      "Nathaniel Hawthorne": 0.15755627009646303,
+      "Oscar Wilde": 0.035555555555555556,
+      "Robert Louis Stevenson": 0.37037037037037035,
+      "Rudyard Kipling": 0.5836575875486382
+    }
+  },
+  {
+    "decisions": {
+      "Arthur Conan Doyle": {
+        "dev_work_used": 2097,
+        "reason": "rotated to candidate 3/4",
+        "rotated": true
+      },
+      "Bram Stoker": {
+        "dev_work_used": 2520,
+        "reason": "rotated to candidate 3/4",
+        "rotated": true
+      },
+      "Charles Dickens": {
+        "dev_work_used": 1023,
+        "reason": "rotated to candidate 3/4",
+        "rotated": true
+      },
+      "Charlotte Bront\u00eb": {
+        "dev_work_used": 30486,
+        "reason": "rotated to candidate 3/3",
+        "rotated": true
+      },
+      "H.G. Wells": {
+        "dev_work_used": 5230,
+        "reason": "rotated to candidate 3/3",
+        "rotated": true
+      },
+      "H.P. Lovecraft": {
+        "dev_work_used": 70652,
+        "reason": "rotated to candidate 3/5",
+        "rotated": true
+      },
+      "Herman Melville": {
+        "dev_work_used": 21816,
+        "reason": "rotated to candidate 3/3",
+        "rotated": true
+      },
+      "Jane Austen": {
+        "dev_work_used": 42671,
+        "reason": "rotated to candidate 3/3",
+        "rotated": true
+      },
+      "Lewis Carroll": {
+        "dev_work_used": 12,
+        "reason": "candidate dev_work 620 would leave 56,273 training words, below the 75,000 floor -- kept original dev_work",
+        "rotated": false
+      },
+      "Mark Twain": {
+        "dev_work_used": 245,
+        "reason": "rotated to candidate 3/3",
+        "rotated": true
+      },
+      "Mary Shelley": {
+        "dev_work_used": 15238,
+        "reason": "rotated to candidate 1/2",
+        "rotated": true
+      },
+      "Nathaniel Hawthorne": {
+        "dev_work_used": 13707,
+        "reason": "rotated to candidate 3/3",
+        "rotated": true
+      },
+      "Oscar Wilde": {
+        "dev_work_used": 902,
+        "reason": "rotated to candidate 3/3",
+        "rotated": true
+      },
+      "Robert Louis Stevenson": {
+        "dev_work_used": 589,
+        "reason": "rotated to candidate 3/3",
+        "rotated": true
+      },
+      "Rudyard Kipling": {
+        "dev_work_used": 2226,
+        "reason": "rotated to candidate 3/3",
+        "rotated": true
+      }
+    },
+    "fold_index": 2,
+    "per_author_dev_accuracy": {
+      "Arthur Conan Doyle": 0.24260355029585798,
+      "Bram Stoker": 0.19424460431654678,
+      "Charles Dickens": 0.12898653437278526,
+      "Charlotte Bront\u00eb": 0.46529284164859,
+      "H.G. Wells": 0.34183673469387754,
+      "H.P. Lovecraft": 0.7516339869281046,
+      "Herman Melville": 0.28292682926829266,
+      "Jane Austen": 0.48884381338742394,
+      "Lewis Carroll": 0.7967479674796748,
+      "Mark Twain": 0.12897822445561138,
+      "Mary Shelley": 0.06629834254143646,
+      "Nathaniel Hawthorne": 0.18085106382978725,
+      "Oscar Wilde": 0.078125,
+      "Robert Louis Stevenson": 0.22531645569620254,
+      "Rudyard Kipling": 0.34660421545667447
+    }
+  },
+  {
+    "decisions": {
+      "Arthur Conan Doyle": {
+        "dev_work_used": 2852,
+        "reason": "rotated to candidate 4/4",
+        "rotated": true
+      },
+      "Bram Stoker": {
+        "dev_work_used": 10150,
+        "reason": "rotated to candidate 4/4",
+        "rotated": true
+      },
+      "Charles Dickens": {
+        "dev_work_used": 1400,
+        "reason": "rotated to candidate 4/4",
+        "rotated": true
+      },
+      "Charlotte Bront\u00eb": {
+        "dev_work_used": 1260,
+        "reason": "rotated to candidate 1/3",
+        "rotated": true
+      },
+      "H.G. Wells": {
+        "dev_work_used": 36,
+        "reason": "rotated to candidate 1/3",
+        "rotated": true
+      },
+      "H.P. Lovecraft": {
+        "dev_work_used": 73181,
+        "reason": "rotated to candidate 4/5",
+        "rotated": true
+      },
+      "Herman Melville": {
+        "dev_work_used": 1900,
+        "reason": "rotated to candidate 1/3",
+        "rotated": true
+      },
+      "Jane Austen": {
+        "dev_work_used": 121,
+        "reason": "rotated to candidate 1/3",
+        "rotated": true
+      },
+      "Lewis Carroll": {
+        "dev_work_used": 11,
+        "reason": "rotated to candidate 1/3",
+        "rotated": true
+      },
+      "Mark Twain": {
+        "dev_work_used": 76,
+        "reason": "rotated to candidate 1/3",
+        "rotated": true
+      },
+      "Mary Shelley": {
+        "dev_work_used": 15238,
+        "reason": "candidate dev_work 18247 would leave 48,044 training words, below the 75,000 floor -- kept original dev_work",
+        "rotated": false
+      },
+      "Nathaniel Hawthorne": {
+        "dev_work_used": 33,
+        "reason": "rotated to candidate 1/3",
+        "rotated": true
+      },
+      "Oscar Wilde": {
+        "dev_work_used": 902,
+        "reason": "candidate dev_work 174 would leave 74,838 training words, below the 75,000 floor -- kept original dev_work",
+        "rotated": false
+      },
+      "Robert Louis Stevenson": {
+        "dev_work_used": 43,
+        "reason": "rotated to candidate 1/3",
+        "rotated": true
+      },
+      "Rudyard Kipling": {
+        "dev_work_used": 236,
+        "reason": "rotated to candidate 1/3",
+        "rotated": true
+      }
+    },
+    "fold_index": 3,
+    "per_author_dev_accuracy": {
+      "Arthur Conan Doyle": 0.3788546255506608,
+      "Bram Stoker": 0.1461187214611872,
+      "Charles Dickens": 0.32971506105834464,
+      "Charlotte Bront\u00eb": 0.5220293724966623,
+      "H.G. Wells": 0.33620689655172414,
+      "H.P. Lovecraft": 0.5652173913043478,
+      "Herman Melville": 0.0367816091954023,
+      "Jane Austen": 0.44518272425249167,
+      "Lewis Carroll": 0.6574074074074074,
+      "Mark Twain": 0.45494505494505494,
+      "Mary Shelley": 0.049723756906077346,
+      "Nathaniel Hawthorne": 0.6382978723404256,
+      "Oscar Wilde": 0.109375,
+      "Robert Louis Stevenson": 0.06930693069306931,
+      "Rudyard Kipling": 0.5665024630541872
+    }
+  },
+  {
+    "decisions": {
+      "Arthur Conan Doyle": {
+        "dev_work_used": 834,
+        "reason": "rotated to candidate 1/4",
+        "rotated": true
+      },
+      "Bram Stoker": {
+        "dev_work_used": 345,
+        "reason": "rotated to candidate 1/4",
+        "rotated": true
+      },
+      "Charles Dickens": {
+        "dev_work_used": 98,
+        "reason": "rotated to candidate 1/4",
+        "rotated": true
+      },
+      "Charlotte Bront\u00eb": {
+        "dev_work_used": 9182,
+        "reason": "rotated to candidate 2/3",
+        "rotated": true
+      },
+      "H.G. Wells": {
+        "dev_work_used": 159,
+        "reason": "rotated to candidate 2/3",
+        "rotated": true
+      },
+      "H.P. Lovecraft": {
+        "dev_work_used": 73547,
+        "reason": "rotated to candidate 5/5",
+        "rotated": true
+      },
+      "Herman Melville": {
+        "dev_work_used": 2701,
+        "reason": "rotated to candidate 2/3",
+        "rotated": true
+      },
+      "Jane Austen": {
+        "dev_work_used": 158,
+        "reason": "rotated to candidate 2/3",
+        "rotated": true
+      },
+      "Lewis Carroll": {
+        "dev_work_used": 12,
+        "reason": "rotated to candidate 2/3",
+        "rotated": true
+      },
+      "Mark Twain": {
+        "dev_work_used": 86,
+        "reason": "rotated to candidate 2/3",
+        "rotated": true
+      },
+      "Mary Shelley": {
+        "dev_work_used": 15238,
+        "reason": "rotated to candidate 1/2",
+        "rotated": true
+      },
+      "Nathaniel Hawthorne": {
+        "dev_work_used": 2081,
+        "reason": "rotated to candidate 2/3",
+        "rotated": true
+      },
+      "Oscar Wilde": {
+        "dev_work_used": 887,
+        "reason": "rotated to candidate 2/3",
+        "rotated": true
+      },
+      "Robert Louis Stevenson": {
+        "dev_work_used": 421,
+        "reason": "rotated to candidate 2/3",
+        "rotated": true
+      },
+      "Rudyard Kipling": {
+        "dev_work_used": 1937,
+        "reason": "rotated to candidate 2/3",
+        "rotated": true
+      }
+    },
+    "fold_index": 4,
+    "per_author_dev_accuracy": {
+      "Arthur Conan Doyle": 0.4297297297297297,
+      "Bram Stoker": 0.09921259842519685,
+      "Charles Dickens": 0.1736745886654479,
+      "Charlotte Bront\u00eb": 0.49363867684478374,
+      "H.G. Wells": 0.48255813953488375,
+      "H.P. Lovecraft": 0.6257309941520468,
+      "Herman Melville": 0.40418118466898956,
+      "Jane Austen": 0.5510204081632653,
+      "Lewis Carroll": 0.7642276422764228,
+      "Mark Twain": 0.3114406779661017,
+      "Mary Shelley": 0.055248618784530384,
+      "Nathaniel Hawthorne": 0.1607717041800643,
+      "Oscar Wilde": 0.04,
+      "Robert Louis Stevenson": 0.3765432098765432,
+      "Rudyard Kipling": 0.5914396887159533
+    }
+  }
+]

@@ -1,0 +1,205 @@
+authors:
+- dev_work: 121
+  name: Jane Austen
+  slug: austen
+  test_work: 161
+  works:
+  - book_id: 42671
+    title: Pride and Prejudice
+  - book_id: 161
+    title: Sense and Sensibility
+  - book_id: 158
+    title: Emma
+  - book_id: 121
+    title: Northanger Abbey
+- dev_work: 98
+  name: Charles Dickens
+  slug: dickens
+  test_work: 730
+  works:
+  - book_id: 766
+    title: David Copperfield
+  - book_id: 1400
+    title: Great Expectations
+  - book_id: 98
+    title: A Tale of Two Cities
+  - book_id: 730
+    title: Oliver Twist
+  - book_id: 1023
+    title: Bleak House
+- dev_work: 76
+  name: Mark Twain
+  slug: twain
+  test_work: 74
+  works:
+  - book_id: 74
+    title: The Adventures of Tom Sawyer
+  - book_id: 76
+    title: Adventures of Huckleberry Finn
+  - book_id: 86
+    title: A Connecticut Yankee in King Arthur's Court
+  - book_id: 245
+    title: Life on the Mississippi
+- dev_work: 236
+  name: Rudyard Kipling
+  slug: kipling
+  test_work: 26027
+  works:
+  - book_id: 2226
+    title: Kim
+  - book_id: 236
+    title: The Jungle Book
+  - book_id: 26027
+    title: Puck of Pook's Hill
+  - book_id: 1937
+    title: The Second Jungle Book
+- dev_work: 1900
+  name: Herman Melville
+  slug: melville
+  test_work: 11231
+  works:
+  - book_id: 2701
+    title: Moby Dick
+  - book_id: 11231
+    title: Bartleby, the Scrivener
+  - book_id: 1900
+    title: Typee
+  - book_id: 21816
+    title: The Confidence-Man
+- dev_work: 33
+  name: Nathaniel Hawthorne
+  slug: hawthorne
+  test_work: 77
+  works:
+  - book_id: 33
+    title: The Scarlet Letter
+  - book_id: 77
+    title: The House of the Seven Gables
+  - book_id: 2081
+    title: The Blithedale Romance
+  - book_id: 13707
+    title: Twice-Told Tales
+- dev_work: 834
+  name: Arthur Conan Doyle
+  slug: doyle
+  test_work: 244
+  works:
+  - book_id: 1661
+    title: The Adventures of Sherlock Holmes
+  - book_id: 244
+    title: A Study in Scarlet
+  - book_id: 2852
+    title: The Hound of the Baskervilles
+  - book_id: 2097
+    title: The Sign of the Four
+  - book_id: 834
+    title: The Memoirs of Sherlock Holmes
+- dev_work: 902
+  name: Oscar Wilde
+  slug: wilde
+  test_work: 921
+  works:
+  - book_id: 174
+    title: The Picture of Dorian Gray
+  - book_id: 902
+    title: The Happy Prince and Other Tales
+  - book_id: 887
+    title: Intentions
+  - book_id: 921
+    title: De Profundis
+- dev_work: 345
+  name: Bram Stoker
+  slug: stoker
+  test_work: 3781
+  works:
+  - book_id: 345
+    title: Dracula
+  - book_id: 10150
+    title: Dracula's Guest
+  - book_id: 3781
+    title: The Jewel of Seven Stars
+  - book_id: 1188
+    title: The Lair of the White Worm
+  - book_id: 2520
+    title: The Man
+- dev_work: 11
+  name: Lewis Carroll
+  slug: carroll
+  test_work: 13
+  works:
+  - book_id: 11
+    title: Alice's Adventures in Wonderland
+  - book_id: 12
+    title: Through the Looking-Glass
+  - book_id: 13
+    title: The Hunting of the Snark
+  - book_id: 620
+    title: Sylvie and Bruno
+- dev_work: 1260
+  name: "Charlotte Bront\xEB"
+  slug: charlotte_bronte
+  test_work: 1028
+  works:
+  - book_id: 1260
+    title: Jane Eyre
+  - book_id: 9182
+    title: Villette
+  - book_id: 30486
+    title: Shirley
+  - book_id: 1028
+    title: The Professor
+- dev_work: 43
+  name: Robert Louis Stevenson
+  slug: stevenson
+  test_work: 120
+  works:
+  - book_id: 43
+    title: Dr. Jekyll and Mr. Hyde
+  - book_id: 120
+    title: Treasure Island
+  - book_id: 421
+    title: Kidnapped
+  - book_id: 589
+    title: Catriona
+- dev_work: 36
+  name: H.G. Wells
+  slug: wells
+  test_work: 35
+  works:
+  - book_id: 35
+    title: The Time Machine
+  - book_id: 36
+    title: The War of the Worlds
+  - book_id: 5230
+    title: The Invisible Man
+  - book_id: 159
+    title: The Island of Doctor Moreau
+- dev_work: 15238
+  name: Mary Shelley
+  slug: shelley
+  test_work: 84
+  works:
+  - book_id: 84
+    title: Frankenstein
+  - book_id: 18247
+    title: The Last Man
+  - book_id: 15238
+    title: Mathilda
+- dev_work: 31469
+  name: H.P. Lovecraft
+  slug: lovecraft
+  test_work: 68283
+  works:
+  - book_id: 68283
+    title: The Call of Cthulhu
+  - book_id: 70652
+    title: At the Mountains of Madness
+  - book_id: 50133
+    title: The Dunwich Horror
+  - book_id: 31469
+    title: The Shunned House
+  - book_id: 73181
+    title: The Shadow over Innsmouth
+  - book_id: 73547
+    title: The Case of Charles Dexter Ward
+min_train_words: 75000

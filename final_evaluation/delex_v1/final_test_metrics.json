@@ -1,0 +1,22 @@
+{
+  "per_author_test_accuracy": {
+    "Arthur Conan Doyle": 0.041666666666666664,
+    "Bram Stoker": 0.1308139534883721,
+    "Charles Dickens": 0.08191653786707882,
+    "Charlotte Bront\u00eb": 0.1404494382022472,
+    "H.G. Wells": 0.04,
+    "H.P. Lovecraft": 0.41304347826086957,
+    "Herman Melville": 0.017543859649122806,
+    "Jane Austen": 0.296137339055794,
+    "Lewis Carroll": 0.14285714285714285,
+    "Mark Twain": 0.1384083044982699,
+    "Mary Shelley": 0.0,
+    "Nathaniel Hawthorne": 0.04245283018867924,
+    "Oscar Wilde": 0.04411764705882353,
+    "Robert Louis Stevenson": 0.017985611510791366,
+    "Rudyard Kipling": 0.025210084033613446
+  },
+  "snapshot_dir": "snapshots/delex_v1_epoch020_final",
+  "test_accuracy": 0.1031496062992126,
+  "test_loss": 7.798555915311878
+}

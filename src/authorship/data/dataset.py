@@ -64,26 +64,61 @@ def _processed_path(processed_dir: Path, slug: str, book_id: int) -> Path:
 
 
 def build_excerpts(
-    authors_cfg: dict, processed_dir: Path, chunk_size: int
+    authors_cfg: dict,
+    processed_dir: Path,
+    chunk_size: int,
+    max_excerpts_per_work: int | None = None,
+    min_train_words: int | None = None,
+    seed: int = 0,
+    shortcut_vocab: set[str] | None = None,
 ) -> tuple[list[Excerpt], list[Excerpt], list[Excerpt], list[str]]:
     """Return (train_and_val_excerpts, dev_excerpts, test_excerpts, label_names).
 
     label_names is ordered to match config order -- that order is fixed
     across runs and recorded in every snapshot's hparams.
+
+    When max_excerpts_per_work is set, each author's training-work chunks
+    are capped at that many excerpts per work (a deterministic seeded
+    shuffle-then-slice, not just the first N), unless capping would drop
+    that author's approximate post-cap word count below min_train_words,
+    in which case that author is left uncapped -- see
+    src/authorship/data/capping.py. dev_work/test_work chunks are never
+    capped, by construction: the cap is only ever applied to the
+    `trainval` bucket below.
+
+    When shortcut_vocab is set, every work's tokens are delexicalized
+    (see data/delexicalize.py) before chunking -- applied uniformly to
+    train/dev/test alike, since dev/test must see the same token
+    distribution the model was trained on.
     """
     label_names = [a["name"] for a in authors_cfg["authors"]]
     trainval: list[Excerpt] = []
     dev: list[Excerpt] = []
     test: list[Excerpt] = []
+    rng = random.Random(seed)
+
+    limits: dict[str, dict] = {}
+    if max_excerpts_per_work is not None:
+        from authorship.data.capping import capped_work_limits  # local: avoid import cycle
+
+        limits = capped_work_limits(
+            authors_cfg, processed_dir, chunk_size, max_excerpts_per_work, min_train_words or 0
+        )
 
     for label, author in enumerate(authors_cfg["authors"]):
         slug = author["slug"]
         dev_work_id = author["dev_work"]
         test_work_id = author["test_work"]
+        decision = limits.get(author["name"])
+
         for work in author["works"]:
             book_id = work["book_id"]
             text = _processed_path(processed_dir, slug, book_id).read_text(encoding="utf-8")
             tokens = tokenize(text)
+            if shortcut_vocab is not None:
+                from authorship.data.delexicalize import delexicalize_tokens
+
+                tokens = delexicalize_tokens(tokens, shortcut_vocab)
             chunks = chunk_tokens(tokens, chunk_size)
             if book_id == dev_work_id:
                 bucket = dev
@@ -91,6 +126,10 @@ def build_excerpts(
                 bucket = test
             else:
                 bucket = trainval
+                if decision is not None and decision["capped"] and len(chunks) > decision["limit"]:
+                    shuffled = chunks[:]
+                    rng.shuffle(shuffled)
+                    chunks = shuffled[: decision["limit"]]
             bucket.extend(
                 Excerpt(tokens=c, label=label, author=author["name"], book_id=book_id)
                 for c in chunks

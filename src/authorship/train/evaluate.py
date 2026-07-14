@@ -43,3 +43,17 @@ def evaluate_model(model, loader, device, label_names: list[str]) -> dict:
         "accuracy": total_correct / total_count,
         "per_author_accuracy": per_author_accuracy,
     }
+
+
+def predict_labels(model, loader, device) -> list[int]:
+    """Predicted label ids in dataset order (loader must not shuffle).
+    Used by diagnostics that need per-excerpt predictions rather than
+    the aggregate stats `evaluate_model` returns."""
+    model.eval()
+    preds: list[int] = []
+    with torch.no_grad():
+        for input_ids, _labels in loader:
+            input_ids = input_ids.to(device)
+            logits = model(input_ids)
+            preds.extend(logits.argmax(dim=1).cpu().tolist())
+    return preds

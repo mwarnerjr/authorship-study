@@ -1,0 +1,8 @@
+{
+  "cuda_available": true,
+  "device_name": "AMD Radeon RX 6700 XT",
+  "git_commit": "75678d932bfa9f7ac79481dbe516b50b7491779a",
+  "platform": "Linux-5.15.0-185-generic-x86_64-with-glibc2.35",
+  "python_version": "3.10.12",
+  "torch_version": "2.3.1+rocm5.7"
+}
