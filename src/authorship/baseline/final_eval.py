@@ -58,8 +58,13 @@ def run_baseline_final_evaluation(
 
     pipeline = joblib.load(run_dir / "model.joblib")
     function_words = json.loads((run_dir / "function_words.json").read_text())
+    # Read the heuristic-features flag back from the run's own hparams.json
+    # rather than a CLI flag here -- re-specifying it risks train/eval drift,
+    # the same class of bug fixed in work_level_eval.py (journal section 19.2).
+    run_hparams = json.loads((run_dir / "hparams.json").read_text())
+    include_heuristic = run_hparams.get("include_heuristic_features", False)
 
-    metrics = evaluate_baseline(pipeline, test_excerpts, function_words, label_names)
+    metrics = evaluate_baseline(pipeline, test_excerpts, function_words, label_names, include_heuristic)
 
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)

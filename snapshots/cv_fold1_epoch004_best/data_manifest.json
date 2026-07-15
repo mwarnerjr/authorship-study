@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-07-08T06:58:13.778230+00:00",
+  "generated_at": "2026-07-14T05:21:35.937715+00:00",
   "works": [
     {
       "author": "Jane Austen",
@@ -165,7 +165,7 @@
       "processed_path": "data/processed/kipling/2226.txt",
       "processed_sha256": "77d57c4c7880b6f424f70a217cf1c1f1e68ce484fdf8db203acea87753a12592",
       "raw_path": "data/raw/2226.txt",
-      "raw_sha256": "c2b6eef60f725797152755672527f71cbaf1102a6e6321a3ba34063c5d4f3afb",
+      "raw_sha256": "28bfa6ff59e3532e54b1f004f449a356d8f1133dd230030f4cd2083b625e995a",
       "slug": "kipling",
       "title": "Kim"
     },
@@ -468,6 +468,18 @@
       "raw_sha256": "f8468cd9429e98203a3b28c84cf6ecb6e45aa07f0636d046d8a93105e7af556e",
       "slug": "stoker",
       "title": "The Man"
+    },
+    {
+      "author": "Bram Stoker",
+      "book_id": 68966,
+      "is_dev_work": false,
+      "is_test_work": false,
+      "processed_path": "data/processed/stoker/68966.txt",
+      "processed_sha256": "4650457f1181eedbde631a3c361a7fbea344a25680a9f65178124efd86968ab3",
+      "raw_path": "data/raw/68966.txt",
+      "raw_sha256": "5400d7e050dffeb81197988be4290f19654eb26acf784b49e4de4579f9c15013",
+      "slug": "stoker",
+      "title": "The Snake's Pass"
     },
     {
       "author": "Lewis Carroll",

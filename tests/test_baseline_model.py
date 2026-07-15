@@ -37,3 +37,27 @@ def test_evaluate_baseline_handles_empty_excerpts():
     metrics = evaluate_baseline(result["pipeline"], [], ["the", "and"], label_names)
     assert metrics["accuracy"] == 0.0
     assert metrics["per_author_accuracy"] == {"Author A": None, "Author B": None}
+
+
+def test_train_baseline_with_heuristic_features_still_separates_authors():
+    label_names = ["Author A", "Author B"]
+    function_words = ["the", "and"]
+
+    train = _excerpts(0, "Author A", ["the", "the", "the", "cat"], 30) + _excerpts(
+        1, "Author B", ["and", "and", "and", "dog"], 30
+    )
+    dev = _excerpts(0, "Author A", ["the", "the", "cat", "cat"], 10) + _excerpts(
+        1, "Author B", ["and", "and", "dog", "dog"], 10
+    )
+
+    result = train_baseline(train, dev, function_words, label_names, include_heuristic=True)
+    assert result["dev_accuracy"] > 0.9
+
+    # 7 columns per excerpt beyond the 2 function words -- confirms the
+    # heuristic vector was actually concatenated, not silently ignored.
+    assert result["pipeline"].named_steps["scaler"].n_features_in_ == 2 + 7
+
+    metrics = evaluate_baseline(
+        result["pipeline"], dev, function_words, label_names, include_heuristic=True
+    )
+    assert metrics["accuracy"] > 0.9

@@ -35,9 +35,17 @@ def excerpt_feature_vector(excerpt: Excerpt, function_words: list[str]) -> list[
 
 
 def build_feature_matrix(
-    excerpts: list[Excerpt], function_words: list[str]
+    excerpts: list[Excerpt], function_words: list[str], include_heuristic: bool = False
 ) -> tuple[list[list[float]], list[int]]:
-    X = [excerpt_feature_vector(e, function_words) for e in excerpts]
+    if include_heuristic:
+        from authorship.baseline.heuristics import heuristic_feature_vector
+
+        X = [
+            excerpt_feature_vector(e, function_words) + heuristic_feature_vector(e)
+            for e in excerpts
+        ]
+    else:
+        X = [excerpt_feature_vector(e, function_words) for e in excerpts]
     y = [e.label for e in excerpts]
     return X, y
 

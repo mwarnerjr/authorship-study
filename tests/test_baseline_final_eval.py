@@ -93,3 +93,21 @@ def test_baseline_final_eval_runs_once_and_refuses_to_rerun_without_force(tmp_pa
 
     result2 = run_baseline_final_evaluation(training_cfg_path, run_dir, output_dir, force=True)
     assert result2["test_accuracy"] == result["test_accuracy"]
+
+
+def test_baseline_final_eval_reads_heuristic_flag_from_hparams(tmp_path):
+    # No --include-heuristic-features-style argument is passed to final-eval
+    # at all -- it must pick the flag up from the run's own hparams.json,
+    # written at train time, so train/eval can never drift apart.
+    training_cfg_path = _make_project(tmp_path)
+    run_dir = run_baseline_training(
+        training_cfg_path,
+        run_id="testrun_heuristic",
+        top_n_function_words=5,
+        output_dir=tmp_path / "baseline_runs",
+        include_heuristic_features=True,
+    )
+    output_dir = tmp_path / "final_evaluation" / "testrun_heuristic"
+
+    result = run_baseline_final_evaluation(training_cfg_path, run_dir, output_dir)
+    assert 0.0 <= result["test_accuracy"] <= 1.0

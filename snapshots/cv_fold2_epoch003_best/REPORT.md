@@ -1,57 +1,58 @@
 # Training snapshot: cv_fold2_epoch003_best
 
 - Epoch: 3
-- Train loss: 0.4437
-- Val loss: 0.4680
-- Val accuracy: 85.93%
-- Held-out dev accuracy: 27.46%
+- Train loss: 0.4337
+- Val loss: 0.4302
+- Val accuracy: 86.92%
+- Held-out dev accuracy: 28.38%
   (repeatedly-inspected monitoring set, NOT a blind test set -- see `authorship-final-eval` for the one-time true test number)
 
 ## Per-author validation accuracy
-- Arthur Conan Doyle: 91.59%
-- Bram Stoker: 76.19%
-- Charles Dickens: 88.00%
-- Charlotte Brontë: 96.05%
-- H.G. Wells: 63.89%
-- H.P. Lovecraft: 64.29%
-- Herman Melville: 85.06%
-- Jane Austen: 92.86%
-- Lewis Carroll: 100.00%
-- Mark Twain: 90.67%
-- Mary Shelley: 76.92%
-- Nathaniel Hawthorne: 95.24%
-- Oscar Wilde: 86.27%
-- Robert Louis Stevenson: 63.41%
-- Rudyard Kipling: 97.50%
+- Arthur Conan Doyle: 88.98%
+- Bram Stoker: 81.10%
+- Charles Dickens: 93.97%
+- Charlotte Brontë: 86.67%
+- H.G. Wells: 52.78%
+- H.P. Lovecraft: 93.18%
+- Herman Melville: 65.75%
+- Jane Austen: 98.65%
+- Lewis Carroll: 90.00%
+- Mark Twain: 90.28%
+- Mary Shelley: 93.15%
+- Nathaniel Hawthorne: 91.80%
+- Oscar Wilde: 98.15%
+- Robert Louis Stevenson: 84.78%
+- Rudyard Kipling: 80.49%
 
 ## Per-author held-out dev accuracy
-- Arthur Conan Doyle: 79.88%
-- Bram Stoker: 29.02%
-- Charles Dickens: 36.92%
-- Charlotte Brontë: 1.95%
-- H.G. Wells: 14.29%
-- H.P. Lovecraft: 73.20%
-- Herman Melville: 0.49%
-- Jane Austen: 4.67%
-- Lewis Carroll: 92.68%
-- Mark Twain: 65.16%
-- Mary Shelley: 19.89%
-- Nathaniel Hawthorne: 28.72%
-- Oscar Wilde: 20.31%
-- Robert Louis Stevenson: 27.09%
-- Rudyard Kipling: 2.34%
+- Arthur Conan Doyle: 83.43%
+- Bram Stoker: 13.19%
+- Charles Dickens: 45.43%
+- Charlotte Brontë: 0.65%
+- H.G. Wells: 6.12%
+- H.P. Lovecraft: 74.51%
+- Herman Melville: 0.00%
+- Jane Austen: 13.79%
+- Lewis Carroll: 60.98%
+- Mark Twain: 52.09%
+- Mary Shelley: 19.34%
+- Nathaniel Hawthorne: 23.05%
+- Oscar Wilde: 18.75%
+- Robert Louis Stevenson: 62.53%
+- Rudyard Kipling: 0.94%
 
 ## Hyperparameters
 ```json
 {
   "data": {
-    "authors_config": "cv_runs/fold2/authors.yaml",
+    "authors_config": "cv_runs_stoker_aug_neural5/fold2/authors.yaml",
     "chunk_size_tokens": 300,
     "max_excerpts_per_work": 400,
     "max_vocab_size": 20000,
     "processed_dir": "data/processed",
     "val_fraction": 0.1
   },
+  "delexicalize": false,
   "label_names": [
     "Jane Austen",
     "Charles Dickens",
@@ -78,6 +79,7 @@
     "num_layers": 4
   },
   "seed": 1337,
+  "shortcut_vocab_size": 0,
   "train": {
     "batch_size": 32,
     "epochs": 20,
@@ -95,7 +97,7 @@
 {
   "cuda_available": true,
   "device_name": "AMD Radeon RX 6700 XT",
-  "git_commit": "75678d932bfa9f7ac79481dbe516b50b7491779a",
+  "git_commit": "b25d846ffc714bee911577c0939125e06f63e7cd",
   "platform": "Linux-5.15.0-185-generic-x86_64-with-glibc2.35",
   "python_version": "3.10.12",
   "torch_version": "2.3.1+rocm5.7"

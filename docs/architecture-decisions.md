@@ -137,6 +137,7 @@ against `test_work` without violating the one-time-eval rule):
 |---|---:|---:|
 | Logistic regression (function words) | 41.42% | **66.67%** |
 | Neural Transformer | 41.77% | **60.00%** |
+| Logistic regression (heuristics + Stoker aug, journal §23.7) | 44.79% | 66.67% (unchanged) |
 
 Both models recover a large amount of accuracy once scored at the unit
 the task is actually asked at (+25.25pp and +18.23pp respectively). This
@@ -155,6 +156,15 @@ on the same specific error, after excerpt-level noise has already been
 averaged out, is strong evidence of genuine document-level stylistic
 overlap between those pairs specifically, not something more features or
 a different architecture is likely to fix.
+
+The third row (journal §23.7) is a useful negative result: the combined
+heuristics + Stoker-augmentation recipe raised excerpt-level dev accuracy
+by 3.37pp over the original logistic-regression baseline, but all 15
+held-out works still get the identical majority-vote prediction as
+before — same 10 right, same 5 wrong, same wrong author each time. A
+real excerpt-level gain doesn't automatically mean the whole-document
+judgment changed; with only 15 works, a swing this small was never going
+to flip a vote.
 
 One methodological note worth carrying forward: building this check
 surfaced a real bug in the check itself, not the models — reconstructing
@@ -203,22 +213,45 @@ Three findings cut across models:
 
 ## Paths forward (in rough priority order)
 
-1. **Rule-based heuristic features on top of logistic regression.**
-   Explicitly the next planned step (journal §17.4): sentence-length
-   distributions, punctuation ratios, and similar hand-engineered
-   stylistic features, added to the function-word logistic regression
-   baseline and measured as an independent ablation against its existing
-   53.20% — not layered onto the delexicalized neural model, which isn't
-   a usable baseline (see above).
-2. **Targeted data augmentation for a genuinely weak author.** The
-   original motivating question — add a book or two to see if it moves
-   the needle — is still open. Stevenson is no longer the obvious target
-   now that CV shows his weakness was partly a single-draw artifact
-   (§15.2); the CV tables (`reports/cv_summary_*.md`) are the place to
-   look for an author who is *consistently* weak across folds and models,
-   which is a better signal of a true data constraint than any single
-   test score. This needs a criteria discussion before picking a target,
-   not a re-run of the Stevenson idea by default.
+1. ~~**Rule-based heuristic features on top of logistic regression.**~~
+   **Done (journal §22).** Seven sentence-length/lexical-diversity/
+   punctuation-rate features, added alongside the function-word vector
+   and measured as an independent ablation. Real but modest: micro dev
+   accuracy 41.42% → 44.44% (+3.02pp), confirmed via 5-fold CV
+   (unweighted mean of per-author rotated means 52.19% → 53.71%, 13 of
+   15 authors improved). Later spent on a one-time final-eval as part of
+   the combined recipe below, not in isolation — see item 2's follow-up.
+2. ~~**Targeted data augmentation for a genuinely weak author.**~~
+   **Done (journal §23).** Bram Stoker was the target — consistently
+   weakest-or-near-weakest across all four model families' CV tables,
+   unlike Stevenson (whose weakness was already shown to be a
+   single-draw artifact, §15.2) or Melville (already explained as
+   genuine stylistic overlap, §19.6). Added *The Snake's Pass* (PG
+   #68966) as additional training text. Result is model-dependent, not
+   uniform: logistic regression improved substantially (32.6% → 44.0%,
+   +11.4pp CV), both Delta variants were essentially unmoved (no learned
+   weights to give a book-specific decision boundary more room to fit),
+   and the neural model showed a small decline on the three
+   directly-comparable folds (18.9% → 16.2%). More training text helped
+   the model most able to exploit it, not authorship attribution on this
+   author uniformly. **Follow-up (journal §23.5):** combined with item 1
+   above into one retrain — logistic regression + heuristic features on
+   the corpus including *The Snake's Pass* — giving 54.17%, the best of
+   the four conditions tested. The combined gain over heuristics-alone is
+   concentrated almost entirely in Stoker himself (37.3% → 50.3%), not a
+   roster-wide lift; nearly every other author is flat or a hair lower
+   under the combined recipe than under heuristics alone. **Final-eval'd
+   once, by explicit request (journal §23.6): 56.12% test accuracy — a
+   real, confirmed +2.92pp over the original 53.20% baseline, the
+   project's new best.** Stoker's real test-book accuracy moved even
+   more than CV projected (64.53% → 77.03%, +12.5pp); H.G. Wells moved
+   even further (48.80% → 61.60%, +12.8pp) despite not being the
+   augmentation's target, attributable to the heuristic-features lever
+   alone; Lewis Carroll dropped sharply (66.67% → 42.86%), most likely
+   amplified by his already-disclosed tiny test set (§9.3) rather than a
+   genuine regression. Not folded into the five-model table in
+   CLAUDE.md's Current State, since both the feature set and the corpus
+   changed relative to `baseline_v1` — reported as a distinct entry.
 3. ~~**Docker/CI-CD.**~~ **Done (journal §21).** A CI-only, CPU-only
    `Dockerfile` + `.github/workflows/ci.yml` (GitHub Actions) build the
    image and run the full suite on push/PR. Deliberately scoped to CI,
@@ -227,12 +260,10 @@ Three findings cut across models:
    wouldn't actually be portable (§21.1). Locally verified: image builds,
    all 84 tests pass inside it in ~3s. Not yet exercised by a real GitHub
    Actions run — no git remote is configured for this repo yet.
-4. **Committing Phases 3-9.** Seven phases of real, tested, executed work
-   (shortcut diagnostics, capping, CV, baseline, Delta, CV-for-classical,
-   delexicalization, work-level aggregation, CI/CD) sit uncommitted. Not
-   urgent functionally, but worth doing before it gets any larger —
-   `git status` will show the full scope. Pushing to a real GitHub remote
-   is also what's needed for the new CI workflow to actually run once.
+4. ~~**Committing Phases 3-9.**~~ **Done.** All of Phases 3-10 (shortcut
+   diagnostics, capping, CV, baseline, Delta, CV-for-classical,
+   delexicalization, work-level aggregation, failure-cluster diagnostics,
+   CI/CD) are committed as of commit `b25d846`.
 5. **Not recommended: chasing accuracy for its own sake, or a bigger
    pretrained model.** The project's stated point is honest methodology
    over squeezed accuracy (CLAUDE.md, "What this is"). Phase 7 is the
@@ -240,23 +271,33 @@ Three findings cut across models:
    amplify a known shortcut rather than fix it (§17.1), and even the
    targeted, well-motivated delexicalization experiment that was tried
    instead produced a worse model, not a better one — its value was in
-   what it revealed, not in what it scored. Further experiments should be
-   judged by what they'd teach, not by whether they might beat 53.20%.
+   what it revealed, not in what it scored. Phase 12's data-augmentation
+   result reinforces the same point from a different angle: even a
+   well-motivated, well-targeted intervention doesn't move every model
+   the same way, and reporting the split result honestly is more useful
+   than picking the one number that looks like a win. Further experiments
+   should be judged by what they'd teach, not by whether they might beat
+   53.20%.
 
 ## Where to look for more
 
 - Full decision log, in order: `docs/project-journal.md` (section index
   in CLAUDE.md).
 - Raw CV numbers behind the stability claims:
-  `reports/cv_summary.md` (neural), `reports/cv_summary_baseline.md`,
+  `reports/cv_summary_neural.md`, `reports/cv_summary_baseline.md`,
   `reports/cv_summary_delta_function_words.md`,
-  `reports/cv_summary_delta_char_ngrams.md`.
+  `reports/cv_summary_delta_char_ngrams.md`. (The neural report was
+  saved under the legacy bare name `cv_summary.md` before other model
+  types existed; retired in favor of the consistent `_neural` suffix in
+  Phase 12 — §23.3.)
 - Shortcut-learning evidence: `reports/shortcut_diagnostic.md`.
 - Delexicalization result, including the full per-author before/after
   table: `final_evaluation/delex_v1/FINAL_TEST_REPORT.md` and journal
   §17.3.
 - Work-level (majority-vote) comparison, including the full per-work
   detail for both models: `reports/work_level_eval.md` and journal §19.3.
+  The same check re-run on the combined recipe (unchanged at 66.67%):
+  `reports/work_level_combined_recipe.md` and journal §23.7.
 - Full excerpt-level confusion matrices for both models (which specific
   authors get confused for which): `reports/confusion_matrix.md` and
   journal §19.5.
@@ -265,6 +306,18 @@ Three findings cut across models:
   and journal §19.6.
 - CI/CD: `Dockerfile`, `.dockerignore`, `.github/workflows/ci.yml` (repo
   root) and journal §21.
+- Heuristic-features ablation (dev + CV results): `baseline_runs/baseline_heuristics_v1/`,
+  `reports/heuristic_experiment/cv_summary_baseline.md`, and journal §22.
+- Bram Stoker data-augmentation experiment (before/after CV, all four
+  models): `configs/authors.yaml` (Stoker's `works` entry notes why),
+  the current `reports/cv_summary_*.md` files, and journal §23.
+- Combined heuristics + augmentation recipe (the current best-performing
+  logistic-regression config, dev/CV validation): `baseline_runs/baseline_heuristics_stoker_aug_v1/`,
+  `reports/heuristic_stoker_combined/cv_summary_baseline.md`, and
+  journal §23.5.
+- The combined recipe's one-time test result (56.12%, the project's
+  current best): `final_evaluation/baseline_heuristics_stoker_aug_v1/FINAL_TEST_REPORT.md`
+  and journal §23.6.
 - One-time, non-reproducible test numbers: the table in CLAUDE.md's
   "Current state" section is the canonical copy — don't re-run
   `authorship-*-final-eval` to check them.

@@ -298,10 +298,22 @@ def baseline_train_main() -> None:
     parser.add_argument("--top-n-function-words", default=150, type=int)
     parser.add_argument("--run-id", default=None, help="defaults to a UTC timestamp")
     parser.add_argument("--output-dir", default=Path("baseline_runs"), type=Path)
+    parser.add_argument(
+        "--include-heuristic-features",
+        action="store_true",
+        help="add sentence-length/lexical-diversity/punctuation-rate features "
+        "alongside the function-word vector (journal section 17.4/22)",
+    )
     args = parser.parse_args()
 
     run_id = args.run_id or datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
-    run_dir = run_baseline_training(args.config, run_id, args.top_n_function_words, args.output_dir)
+    run_dir = run_baseline_training(
+        args.config,
+        run_id,
+        args.top_n_function_words,
+        args.output_dir,
+        args.include_heuristic_features,
+    )
     print(f"\nDone. Run written to {run_dir}")
 
 
@@ -408,10 +420,21 @@ def cv_main() -> None:
     parser.add_argument("--model-type", default="neural", choices=MODEL_TYPES)
     parser.add_argument("--top-n-features", default=150, type=int, help="ignored for model-type=neural")
     parser.add_argument("--char-n", default=4, type=int, help="only used for model-type=delta_char_ngrams")
+    parser.add_argument(
+        "--include-heuristic-features",
+        action="store_true",
+        help="only used for model-type=baseline -- see authorship-baseline-train",
+    )
     args = parser.parse_args()
 
     fold_results = run_cross_validation(
-        args.config, args.folds, args.work_dir, args.model_type, args.top_n_features, args.char_n
+        args.config,
+        args.folds,
+        args.work_dir,
+        args.model_type,
+        args.top_n_features,
+        args.char_n,
+        args.include_heuristic_features,
     )
 
     args.output_dir.mkdir(parents=True, exist_ok=True)

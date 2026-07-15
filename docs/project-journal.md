@@ -1443,7 +1443,377 @@ repository is pushed to GitHub.
 
 ---
 
-## 22. Updated interview question map
+## 22. Phase 11: rule-based heuristic features on the logistic-regression baseline
+
+Planned since Phase 7 ("tack on heuristics and track its impact
+independently") and deprioritized twice by more urgent diagnostics
+(work-level aggregation, failure-cluster). Picked back up once three
+remaining accuracy levers were laid out explicitly and their evidence
+compared: this one, targeted data augmentation (section 23), and a
+rejected bigger-pretrained-model option (section 17.1, unchanged).
+
+### 22.1 Design: seven features, computed from tokens already on hand
+
+New module `src/authorship/baseline/heuristics.py`: `mean_sentence_length`,
+`std_sentence_length`, `type_token_ratio`, `average_word_length`,
+`comma_ratio`, `question_ratio`, `exclamation_ratio` -- all derived from
+`Excerpt.tokens` alone. `Excerpt` has no raw-text field (`data/dataset.py`
+discards the original string right after tokenizing), and threading raw
+text through `dataset.py`/`capping.py`/`delexicalize.py` to get "real"
+sentence boundaries would have been a much bigger change than this
+warranted. Sentence-ending punctuation (`.`/`!`/`?`) is already preserved
+as its own token by `tokenize()`, so sentence lengths are recoverable
+without it.
+
+Wired through the same three places every classical-baseline knob has to
+be threaded (learned from the delexicalization work in section 17.2):
+`features.py::build_feature_matrix` (concatenates the 7-dim vector onto
+the function-word vector when `include_heuristic=True`),
+`train.py::run_baseline_training` (new `include_heuristic_features` flag,
+recorded in `hparams.json`), and `final_eval.py::run_baseline_final_evaluation`
+(reads the flag back from the run's own `hparams.json`, not a repeated
+CLI argument -- the same fix pattern as the section 19.2 config-drift
+bug, applied preemptively this time instead of discovered after the
+fact). `cv/runner.py` and `cli.py` both got a matching
+`--include-heuristic-features` flag for the baseline model type.
+
+### 22.2 Result: a real, modest, broadly-consistent improvement
+
+Single dev run (`baseline_heuristics_v1`, 45 training and post the
+Phase 10 corpus): micro accuracy 41.42% -> 44.44% (+3.02pp), macro
+48.73% -> 51.17% (+2.44pp). Per-author, 13 of 15 authors improved
+(Hawthorne +11.9pp, Stevenson +9.0pp, Stoker +7.2pp were the largest
+gains; Wilde -6.2pp and Shelley -4.4pp were the only declines).
+
+Checked against 5-fold CV before trusting the single-run number (the
+section 15.2 lesson: a single dev-accuracy delta can be noise-sized).
+CV confirmed the same direction: unweighted mean of per-author rotated
+CV means moved 52.19% -> 53.71%, with 13 of 15 authors improving and
+none swinging by more than the fold-to-fold noise already documented for
+this model family (section 15). Full comparison:
+`reports/heuristic_experiment/cv_summary_baseline.md` (post-heuristics)
+versus the already-committed `reports/cv_summary_baseline.md`
+(function-words-only, later itself superseded by the Phase 12 corpus
+change -- see section 23.3).
+
+### 22.3 What this changes about the project's story
+
+A small, real, honestly-cross-validated win, not a headline number --
+consistent with the project's stated point (methodology over squeezed
+accuracy). It has not yet been spent as a new one-time
+`authorship-baseline-final-eval` run; that stays a deliberate, separate
+decision, not an automatic follow-on to a dev-only ablation.
+
+---
+
+## 23. Phase 12: targeted data augmentation for Bram Stoker
+
+The second half of the same "tie up remaining accuracy levers" pass.
+Bram Stoker was picked, not re-litigating Stevenson (section 15.2
+already showed his apparent weakness was largely a single-draw
+artifact): Stoker is consistently the weakest-or-near-weakest author
+across *all four* model families' pre-existing CV tables (baseline
+32.6% ± 6.5%, neural 18.9% ± 3.4%, delta-function-words 0.7% ± 0.4%,
+delta-char-ngrams 13.7% ± 3.7%) -- low variance in every one, meaning
+consistently weak rather than one unlucky held-out book. Unlike Melville
+(section 19.6), nothing in the failure-cluster diagnostics had already
+explained Stoker's weakness as genuine stylistic overlap with another
+author, leaving data volume as the untested explanation.
+
+### 23.1 What was added, and why
+
+*The Snake's Pass* (Project Gutenberg #68966, Stoker's first novel,
+1891) -- verified live before committing to it: correctly attributed,
+contains the modern `*** START/END OF THE PROJECT GUTENBERG EBOOK ***`
+markers `ingest/clean.py` requires, and at ~529kB / roughly 90-100k
+words sits close to but under the existing 400-excerpt-per-work cap, so
+it contributes close to its full excerpt count rather than being capped
+down disproportionately. A fiction work, matching the genre of his
+existing training/dev/test works, not a genre-shifting choice like his
+nonfiction titles (*Famous Impostors*, *Personal Reminiscences of Henry
+Irving*). Added to `configs/authors.yaml` only, as an additional
+training work -- `dev_work` (1188) and `test_work` (3781) unchanged.
+`configs/authors_smoke.yaml` was deliberately left alone (a small,
+separate mechanics-smoke-test subset, unrelated to this experiment).
+
+Both the sufficiency floor and excerpt capping needed zero code changes:
+Stoker's training pool already cleared `min_train_words` (75,000) more
+than 4x over before this addition, and he was already in the "capped"
+bucket via *Dracula* alone.
+
+One gotcha worth remembering for next time: `authorship-ingest` writes
+`data/manifest.json` wholesale from whichever authors it processes in a
+given run (`cli.py::ingest_main`) -- running it with `--only stoker`
+would have silently truncated the manifest to one author. The fix was
+simply running the full, unscoped ingest.
+
+### 23.2 Evaluation: CV, not a single retrain, per the section 15.2 lesson
+
+Re-ran `authorship-cv` for all four model types at the same fold counts
+as the pre-existing tables (baseline/delta=5, neural=3, later widened --
+see below), overwriting `reports/cv_summary_baseline.md`,
+`cv_summary_delta_function_words.md`, and `cv_summary_delta_char_ngrams.md`
+in place (recoverable from git history for the pre-augmentation
+comparison, since the repo is a git checkout now).
+
+Stoker, before -> after (rotated mean ± std):
+
+| Model | Before | After | Δ |
+|---|---:|---:|---:|
+| Logistic regression (function words) | 32.6% ± 6.5% | 44.0% ± 9.5% | **+11.4pp** |
+| Neural Transformer (3 matched folds -- see below) | 18.9% ± 3.4% | 16.2% ± 2.0% | -2.7pp |
+| Delta (function words) | 0.7% ± 0.4% | 0.4% ± 0.3% | -0.3pp |
+| Delta (character n-grams) | 13.7% ± 3.7% | 13.1% ± 1.0% | -0.6pp |
+
+Only the logistic-regression model benefited, and substantially so --
+well outside its own fold-to-fold noise band. Both Delta variants were
+essentially unmoved. This is informative precisely because Delta has no
+learned weights, just a recomputed z-scored mean profile per author: if
+more Stoker text isn't shifting his profile meaningfully closer to
+correct in raw feature space, the logistic-regression gain is most
+plausibly the model's learned decision boundary finding more room to fit
+around Stoker specifically, not Stoker's writing becoming more
+distinctively his in any feature-agnostic sense.
+
+The neural comparison is a partial result, and said honestly as such:
+the first neural CV rerun used the established 3-fold convention and,
+by coincidence of the rotation order (`cv/plan.py::_candidates` sorts by
+book_id; the new book's much larger id sorts last), rotated through
+exactly the same three held-out books as the original pre-augmentation
+run (345, 1188, 2520) -- a clean, directly comparable subset, showing a
+small *decline* (18.9% -> 16.2%), the opposite direction from the
+logistic-regression result. A wider 5-fold neural rerun was started to
+also exercise the new book directly, but stopped partway (after 3 of 5
+folds, ~40 minutes of continuous GPU load) at the user's call, given
+GPU heat/load concerns and that the marginal value of the remaining two
+folds (no historical pre-augmentation baseline to compare either against)
+was low relative to the cost. The three completed, directly-comparable
+folds are trusted; the wider neural picture is not fully settled.
+
+Full per-author tables: `reports/cv_summary_baseline.md`,
+`reports/cv_summary_delta_function_words.md`,
+`reports/cv_summary_delta_char_ngrams.md`, `reports/cv_summary_neural.md`
+(current, post-augmentation numbers); pre-augmentation numbers are
+preserved in git history at the commit before this phase, and in this
+section's table above.
+
+### 23.3 A file-naming inconsistency, found and folded in
+
+`cv_main` names its output `cv_summary_{model_type}.md`/`.json` for
+every model type -- except the neural CV report had been saved under
+the legacy bare name `reports/cv_summary.md` since before other model
+types existed, and was never renamed when the `_{model_type}` suffix
+convention was introduced for the classical models in Phase 6. Today's
+neural CV rerun surfaced this directly: it wrote a new
+`reports/cv_summary_neural.md` alongside the untouched, now-stale
+`cv_summary.md`, and a same-file diff check (which found "no change")
+was actually comparing against the wrong, legacy-named file -- caught
+before being reported as a real result. Folded in: `cv_summary.md`/`.json`
+retired, `cv_summary_neural.md`/`.json` is now the one and only neural
+CV report, matching every other model type. Doc references updated
+accordingly (`CLAUDE.md`, `docs/architecture-decisions.md`).
+
+### 23.4 What this changes about the project's story
+
+Data augmentation is not a uniform lever -- it helped the model most
+prone to fitting a book-specific decision boundary (logistic regression)
+and did nothing or slightly hurt the two models structurally incapable
+of doing that (Delta) or already shown to be shortcut-prone in a
+different way (neural, section 11.1/17). That's a more precise, more
+useful finding than a single "did augmentation work?" yes/no would have
+been -- it says *which kind* of model benefits from more of an author's
+raw text, and hints that Stoker's difficulty isn't really solved by
+volume so much as given a specific classifier more to work with. No new
+`test_work` touch has been made for either Phase 11 or Phase 12 --
+both stop at the dev/CV checkpoint, pending a separate decision about
+whether either result is worth a fresh one-time final-eval.
+
+### 23.5 Combining Phase 11 and Phase 12: one recipe, not two separate ablations
+
+Phases 11 and 12 were deliberately tested independently ("track its
+impact independently," per the original Phase 7 framing) -- but that
+left an obvious gap: the heuristic-features run
+(`baseline_heuristics_v1`) trained *before* the Stoker augmentation, so
+its corpus never included *The Snake's Pass*; the augmentation's CV runs
+used plain function-words features, never heuristics. Neither alone
+answers "what's the best logistic-regression recipe available right
+now." Retrained with both changes stacked
+(`baseline_heuristics_stoker_aug_v1`, then a matching 5-fold CV run,
+output kept separate at `reports/heuristic_stoker_combined/` rather than
+overwriting the canonical `reports/cv_summary_baseline.md`, which stays
+the augmentation-only/plain-features record):
+
+| Condition | Unweighted mean of per-author CV means |
+|---|---:|
+| Original (no heuristics, no augmentation) | 52.19% |
+| Heuristics only | 53.72% |
+| Augmentation only | 52.29% |
+| **Heuristics + augmentation (combined)** | **54.17%** |
+
+The combined recipe is the best of the four -- but the gain is
+concentrated almost entirely in Bram Stoker specifically, not a
+broad-based lift. His own CV mean climbs 32.6% -> 37.3% (heuristics) ->
+44.0% (augmentation) -> **50.3%** (combined) -- the two levers compound
+roughly additively for him, if anything slightly better than additive.
+Nearly every other author is flat or a fraction of a point *lower* under
+the combined recipe than under heuristics alone (Doyle, Dickens, Brontë,
+Wells, Austen, Carroll, Wilde, Stevenson all dip slightly). Also
+confirmed as a real, repeatable pattern rather than single-run noise:
+Wilde (34.9%->33.3%->33.3%->32.0%) and Shelley
+(15.7%->14.0%->14.4%->14.2%) both decline slightly under every one of
+the three modified conditions relative to the original -- small, but
+consistent across three independently-changed corpora/feature sets, not
+a one-off.
+
+One self-caught bug worth recording: the first pass at this comparison
+averaged *all* CV folds per author, including fallback folds (where
+rotation wasn't possible and the original dev-work assignment was reused
+instead) -- inflating how much some authors (Oscar Wilde specifically)
+appeared to decline. Caught before reporting by checking against
+`cv/report.py`'s own convention (mean/std computed only over
+genuinely-rotated folds) and recomputed correctly.
+
+This combined recipe -- logistic regression + heuristic features,
+trained on the corpus including *The Snake's Pass* -- is now a genuine
+"best current recipe" candidate, in a way neither Phase 11 nor Phase 12
+was alone. Still no new `test_work` touch has been made; that stays a
+separate, later decision.
+
+### 23.6 The one-time test evaluation: a real, confirmed gain
+
+Spending the one-time test evaluation on this combined recipe was
+initially deferred deliberately (23.5). It was reopened by explicit
+request: the "no more iterations" pause on this project had been
+entered under the belief that heuristics were already folded into the
+augmentation result -- once it became clear they weren't, and that
+closing that specific gap had already meant bending the pause once
+(23.5's dev/CV combination), the decision was to finish the job properly
+rather than leave a validated-on-CV-only recipe undocumented at the one
+level of rigor this project actually trusts. Ran
+`authorship-baseline-final-eval` once against
+`baseline_heuristics_stoker_aug_v1`.
+
+**Result: 56.12% test accuracy -- a real, confirmed +2.92pp over the
+original 53.20% baseline**, on the corpus that now includes *The Snake's
+Pass*. This is the highest one-time test accuracy of any model or
+variant in the project's history.
+
+Per-author, the picture is richer than "it worked":
+
+| Author | Original test acc. | Combined test acc. | Δ |
+|---|---:|---:|---:|
+| H.G. Wells | 48.80% | 61.60% | **+12.8pp** |
+| Bram Stoker | 64.53% | 77.03% | **+12.5pp** |
+| Charlotte Brontë | 49.44% | 55.90% | +6.5pp |
+| Robert Louis Stevenson | 15.83% | 20.86% | +5.0pp |
+| H.P. Lovecraft | 84.78% | 89.13% | +4.3pp |
+| Nathaniel Hawthorne | 67.69% | 71.93% | +4.2pp |
+| Mary Shelley | 58.66% | 62.54% | +3.9pp |
+| Arthur Conan Doyle | 63.10% | 65.48% | +2.4pp |
+| Rudyard Kipling | 62.18% | 64.29% | +2.1pp |
+| Oscar Wilde | 38.24% | 38.24% | +0.0pp |
+| Charles Dickens | 40.34% | 39.57% | −0.8pp |
+| Jane Austen | 72.96% | 71.24% | −1.7pp |
+| Mark Twain | 39.10% | 37.37% | −1.7pp |
+| Herman Melville | 42.11% | 38.60% | −3.5pp |
+| Lewis Carroll | 66.67% | 42.86% | **−23.8pp** |
+
+Two things worth understanding precisely, not just the aggregate number:
+
+**Stoker's real held-out result confirms the CV projection, and then
+some.** The augmentation experiment's entire point was "does this help
+Stoker's actual, never-touched test book" -- CV projected roughly 50.3%
+on rotated dev proxies; his real test book (*The Jewel of Seven Stars*)
+came in at 77.03%. That his true test result exceeded the CV estimate,
+rather than falling short of it the way section 9.5 would make you
+brace for, is itself notable -- it means this is one of the cases where
+dev/CV signal *did* transfer, not a case for the general "don't trust
+dev to predict test" rule, though it's a sample size of one and
+shouldn't be read as overturning that lesson.
+
+**H.G. Wells moved even more than Stoker did, despite not being the
+augmentation's target.** Wells was never the subject of the augmentation
+experiment -- his gain is attributable to the heuristic features alone
+(his dev/CV numbers under heuristics-only already showed a consistent,
+if smaller, positive move, section 22.2). A useful reminder that an
+aggregate "it worked" number can be carried by an author nobody was
+trying to fix.
+
+**Lewis Carroll's -23.8pp is the sharpest single movement in this
+report, and the honest read is "probably noise, not regression."**
+Carroll's test set has been a disclosed limitation since section 9.3 --
+only *The Hunting of the Snark* (~5,200 words, a narrative poem) cleared
+the sufficiency floor as his second held-out work, meaning his test set
+is a handful of excerpts. A swing this large on that few excerpts is
+consistent with high variance on a tiny sample, not necessarily a real
+effect of either heuristics or augmentation -- and it's already
+directionally foreshadowed: Carroll's *dev* accuracy also declined,
+consistently, across every heuristics-involving condition (86.99% ->
+83.74% -> 79.67%, section 22.2/23.5), so this isn't a total surprise,
+but the *magnitude* on test is almost certainly amplified by small-n
+noise rather than a real, larger effect than dev predicted.
+
+**What this changes about the project's story.** The combined recipe is
+now the project's actual best-performing configuration, at 56.12% test
+accuracy on the augmented corpus -- reported as a distinct entry, not
+folded into the original five-model table, since both the feature set
+*and* the corpus changed relative to `baseline_v1`, so it isn't a
+clean, single-variable comparison to the original 53.20%. The
+per-author detail is the more interesting result than the headline
+number: one real, confirmed, larger-than-CV-projected win (Stoker), one
+genuine surprise attributable to the other lever entirely (Wells), and
+one large movement that most likely reflects a known, already-disclosed
+sample-size limitation rather than a new finding (Carroll) -- exactly
+the kind of complete, unflinching accounting this project's own
+disclosure norm asks for.
+
+### 23.7 Does the combined recipe's excerpt-level gain survive at the work level?
+
+Prompted by a direct question about how 23.6's 56.12% related to
+section 19's 66.67% work-level number (they measure different things --
+test-set excerpt-level vs. dev-set majority-vote-by-work -- and aren't
+directly comparable). That raised a real follow-up question that hadn't
+been checked yet: does the combined recipe's excerpt-level dev gain
+(41.42% -> 44.79%) survive once scored at the work level the way
+section 19 did for the original models?
+
+Re-ran `analysis/work_level_eval.py::baseline_dev_predictions` against
+`baseline_heuristics_stoker_aug_v1`. Found and fixed a real gap first:
+that function never threaded `include_heuristic_features` into
+`build_feature_matrix`, so it would have silently rebuilt a
+feature vector one lever short of what the run was actually trained on
+-- the same config-drift failure mode as 19.2/22.1, just not yet hit
+because nothing had called this function against a heuristics-trained
+run before. Fixed by reading `include_heuristic_features` back from the
+run's own `hparams.json`, mirroring `baseline/final_eval.py`'s existing
+pattern exactly.
+
+**Result: work-level accuracy is unchanged -- 66.67%, identical to the
+original model, and not by coincidence.** All 15 held-out dev works get
+the exact same majority-vote prediction under both models, including
+which wrong author each of the 5 incorrect ones is misattributed to
+(Bronte->Austen, Melville->Hawthorne, Shelley->Stoker, Wilde->Kipling,
+unchanged in every case). The combined recipe's +3.37pp excerpt-level
+gain improved the margin of correct votes within some works (more of
+that work's individual 300-token excerpts guessed right) but never
+flipped a single work's majority vote from wrong to right, or right to
+wrong.
+
+**What this changes about the project's story.** A real, useful
+qualifier on 23.6's result: the combined recipe's gain is a genuine
+excerpt-level effect, but it doesn't (yet) reach the coarser,
+arguably more realistic whole-document judgment section 19 introduced.
+That's not a contradiction -- a 3.37pp swing in excerpt-level accuracy
+is exactly the kind of change too small to flip any of only 15
+majority votes -- but it's a useful, honest caveat to have ready:
+"did the improvement hold up at the work level" and "did the
+improvement exist at all" are different questions, and this project
+now has one clean, worked example where the answer is "yes, and no,
+respectively."
+
+---
+
+## 24. Updated interview question map
 
 - "Walk me through your train/val/test split and why it's not a simple
   random split." -> section 3.1 + 5 + 9 (the split evolved twice).
@@ -1612,3 +1982,30 @@ repository is pushed to GitHub.
   independent check: it can confirm or refute whether a classifier's
   confusion reflects real feature-space proximity or an artifact of
   what that specific classifier learned to default to.
+- "Tell me about a feature-engineering change that helped, but only a
+  little -- how did you avoid overselling it?" -> section 22.2, directly
+  -- a +3pp single-run dev improvement was checked against 5-fold CV
+  before being reported as real, and the writeup says "modest," not
+  "improved."
+- "How do you decide which author/segment to target for more data,
+  when you can't collect more for everyone?" -> section 23, directly --
+  used the CV tables' per-author stability (not a single test score) to
+  rule out one candidate already explained by a different mechanism
+  (Melville) and pick one that wasn't (Stoker).
+- "You added more training data and it didn't help (or made things
+  worse) for some models -- what does that tell you?" -> section 23.2 --
+  a classifier-independent method (Delta, no learned weights) staying
+  flat while a learned classifier improved a lot is evidence the gain is
+  about that classifier's capacity to fit a decision boundary, not about
+  the added text making the author's style more distinctive in any
+  feature-agnostic sense.
+- "Tell me about a time you caught your own analysis comparing the
+  wrong artifact." -> section 23.3 -- a "no change" finding turned out to
+  be a diff against a stale, legacy-named file, not the actual rerun's
+  output; caught before being reported, then the naming inconsistency
+  itself was fixed rather than just patched around.
+- "How do you decide when to stop a long-running experiment early?" ->
+  section 23.2 -- a wider CV rerun was cut short mid-run at a resource-
+  cost/marginal-value tradeoff (GPU load vs. two more folds with no
+  historical baseline to compare against), using the folds already
+  completed rather than discarding partial results.

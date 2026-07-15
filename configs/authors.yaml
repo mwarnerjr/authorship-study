@@ -143,6 +143,13 @@ authors:
       - {book_id: 3781, title: "The Jewel of Seven Stars"}
       - {book_id: 1188, title: "The Lair of the White Worm"}
       - {book_id: 2520, title: "The Man"}
+      # Added for the data-augmentation experiment (journal section 23/24):
+      # Stoker is consistently the weakest-or-near-weakest author across all
+      # four model families' CV rotations (baseline 32.6%, neural 18.9%,
+      # delta-fw 0.7%, delta-char 13.7%), unlike e.g. Melville whose weakness
+      # is already explained as genuine stylistic overlap with Hawthorne --
+      # additional training-only text, not a dev/test change.
+      - {book_id: 68966, title: "The Snake's Pass"}
     dev_work: 1188
     test_work: 3781
 

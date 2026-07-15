@@ -28,6 +28,7 @@ def render_baseline_report(run_id: str, hparams: dict, metrics: dict, env: dict)
         f"# Baseline run: {run_id}",
         "",
         f"- Function words: {hparams['top_n_function_words']}",
+        f"- Heuristic features: {hparams.get('include_heuristic_features', False)}",
         f"- Dev accuracy: {metrics['dev_accuracy']:.2%}",
         f"- Dev loss: {metrics['dev_loss']:.4f}" if metrics["dev_loss"] is not None else "- Dev loss: n/a",
         f"- Python: {env.get('python_version', 'unknown')}",
@@ -47,6 +48,7 @@ def run_baseline_training(
     run_id: str,
     top_n_function_words: int = 150,
     output_dir: Path = Path("baseline_runs"),
+    include_heuristic_features: bool = False,
 ) -> Path:
     config = load_training_config(training_config_path)
     authors_cfg = load_authors_config(config["data"]["authors_config"])
@@ -66,10 +68,12 @@ def run_baseline_training(
     global_counts = global_training_token_counts(authors_cfg, processed_dir)
     function_words = select_function_words(global_counts, top_n=top_n_function_words)
 
-    result = train_baseline(trainval, dev_excerpts, function_words, label_names)
+    result = train_baseline(
+        trainval, dev_excerpts, function_words, label_names, include_heuristic_features
+    )
     print(
         f"train={len(trainval)} dev={len(dev_excerpts)} function_words={len(function_words)} "
-        f"dev_acc={result['dev_accuracy']:.2%}",
+        f"heuristic_features={include_heuristic_features} dev_acc={result['dev_accuracy']:.2%}",
         flush=True,
     )
 
@@ -86,7 +90,12 @@ def run_baseline_training(
     }
     (run_dir / "dev_metrics.json").write_text(json.dumps(metrics, indent=2, sort_keys=True))
 
-    hparams = {**config, "top_n_function_words": top_n_function_words, "label_names": label_names}
+    hparams = {
+        **config,
+        "top_n_function_words": top_n_function_words,
+        "include_heuristic_features": include_heuristic_features,
+        "label_names": label_names,
+    }
     (run_dir / "hparams.json").write_text(json.dumps(hparams, indent=2, sort_keys=True, default=str))
 
     data_manifest_path = processed_dir.parent / "manifest.json"

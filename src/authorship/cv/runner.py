@@ -38,6 +38,7 @@ def _train_and_read_dev_accuracy(
     fold_dir: Path,
     top_n_features: int,
     char_n: int,
+    include_heuristic_features: bool = False,
 ) -> dict:
     if model_type == "neural":
         from authorship.train.loop import run_training  # deferred: heavy torch import
@@ -53,7 +54,11 @@ def _train_and_read_dev_accuracy(
         from authorship.baseline.train import run_baseline_training
 
         run_dir = run_baseline_training(
-            training_cfg_path, run_id, top_n_features, fold_dir / "baseline_runs"
+            training_cfg_path,
+            run_id,
+            top_n_features,
+            fold_dir / "baseline_runs",
+            include_heuristic_features,
         )
         metrics = json.loads((run_dir / "dev_metrics.json").read_text())
         return metrics.get("per_author_dev_accuracy", {})
@@ -83,6 +88,7 @@ def run_cross_validation(
     model_type: str = "neural",
     top_n_features: int = 150,
     char_n: int = 4,
+    include_heuristic_features: bool = False,
 ) -> list[dict]:
     base_config = load_training_config(base_training_config_path)
     authors_cfg = load_authors_config(base_config["data"]["authors_config"])
@@ -116,7 +122,13 @@ def run_cross_validation(
             print(f"  {author_name}: dev_work={decision['dev_work_used']} ({tag})", flush=True)
 
         per_author_dev_accuracy = _train_and_read_dev_accuracy(
-            model_type, training_cfg_path, run_id, fold_dir, top_n_features, char_n
+            model_type,
+            training_cfg_path,
+            run_id,
+            fold_dir,
+            top_n_features,
+            char_n,
+            include_heuristic_features,
         )
 
         fold_results.append(

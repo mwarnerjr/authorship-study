@@ -23,9 +23,13 @@ from authorship.data.dataset import Excerpt
 
 
 def evaluate_baseline(
-    pipeline: Pipeline, excerpts: list[Excerpt], function_words: list[str], label_names: list[str]
+    pipeline: Pipeline,
+    excerpts: list[Excerpt],
+    function_words: list[str],
+    label_names: list[str],
+    include_heuristic: bool = False,
 ) -> dict:
-    X, y = build_feature_matrix(excerpts, function_words)
+    X, y = build_feature_matrix(excerpts, function_words, include_heuristic)
     if not X:
         return {"loss": None, "accuracy": 0.0, "per_author_accuracy": {n: None for n in label_names}}
 
@@ -55,12 +59,13 @@ def train_baseline(
     dev_excerpts: list[Excerpt],
     function_words: list[str],
     label_names: list[str],
+    include_heuristic: bool = False,
 ) -> dict:
-    X_train, y_train = build_feature_matrix(train_excerpts, function_words)
+    X_train, y_train = build_feature_matrix(train_excerpts, function_words, include_heuristic)
     pipeline = Pipeline([("scaler", StandardScaler()), ("clf", LogisticRegression(max_iter=1000))])
     pipeline.fit(X_train, y_train)
 
-    dev_metrics = evaluate_baseline(pipeline, dev_excerpts, function_words, label_names)
+    dev_metrics = evaluate_baseline(pipeline, dev_excerpts, function_words, label_names, include_heuristic)
     return {
         "pipeline": pipeline,
         "dev_accuracy": dev_metrics["accuracy"],

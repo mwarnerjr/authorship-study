@@ -16,23 +16,35 @@ treated as a feature of the project's rigor, not something to hide.
 
 ## Current state
 
-4 commits so far: core pipeline → journal → sufficiency gate/monitoring/
-Poe→Kipling swap → dev/test methodology fix. Phases 3-9 (shortcut
+5 commits so far: core pipeline → journal → sufficiency gate/monitoring/
+Poe→Kipling swap → dev/test methodology fix → Phases 3-10 (shortcut
 diagnostic + capping + validation cycling §11; logistic-regression
 baseline §12; Burrows' Delta + char n-grams §13; CV extended to the
 classical models §15; delexicalization of the neural model §17;
-work-level aggregated dev accuracy §19; CI/CD §21) are implemented,
-tested, and run against the real corpus, but **not yet committed** —
-check `git status`. Five models, one-time test accuracy each (do not
-re-run these evals, see below):
+work-level aggregated dev accuracy + confusion matrix + failure-cluster
+diagnostics §19; CI/CD §21), all in commit `b25d846`. Phases 11-12
+(heuristic features on the baseline §22; Bram Stoker data augmentation
+§23) are implemented, tested, and run against the real corpus, but
+**not yet committed** — check `git status`.
+
+Five models, one-time test accuracy each (do not re-run these evals,
+see below) — evaluated on the **original, pre-Phase-12 corpus** (Stoker
+still 5 works, no *Snake's Pass*):
 
 | Model | Test accuracy | Avg. per-author std across 5 CV folds |
 |---|---:|---:|
-| Logistic regression (function words) | **53.20%** (best avg) | 12.7pp |
+| Logistic regression (function words) | 53.20% | 12.7pp |
 | Neural Transformer | 44.83% | 14.2pp |
 | Delta (character n-grams) | 33.52% | 8.5pp |
 | Delta (function words) | 28.90% | **7.5pp** (most stable) |
 | Neural Transformer, delexicalized | 10.31% (worst) | not CV'd |
+
+**A sixth, current-best entry exists on the augmented corpus** (Stoker's
+works now include *The Snake's Pass*, §23): logistic regression +
+heuristic features, one-time test accuracy **56.12%** (§23.6) — not
+directly comparable to the five above on a pure same-data basis, since
+both the feature set *and* the corpus changed versus `baseline_v1`.
+Reported separately, not folded into the table above, for that reason.
 
 There's a real accuracy/stability tradeoff among the first four, not a
 single winner: logistic regression scores highest on average but its
@@ -61,10 +73,7 @@ re-scored this way without violating the one-time-eval rule, since raw
 per-excerpt test predictions were never saved). Most of the remaining
 work-level errors are the *same* wrong author under both architectures
 (Melville↔Hawthorne, Brontë→Austen) — not noise, but not uniformly the
-same *kind* of finding either (§19.6 below). Next: layer rule-based
-stylistic heuristic features onto the logistic-regression baseline
-(§17.4) — no longer racing a hard ~41% ceiling the way it looked before
-Phase 8.
+same *kind* of finding either (§19.6 below).
 
 A critique of the confusion matrix (§19.5) argued this failure cluster
 (Brontë, Melville, Hawthorne, Shelley, Wilde) reflects a genre/register
@@ -91,6 +100,45 @@ the suite on push/PR). Locally verified — `docker build` + `docker run`
 both succeed, all 84 tests pass in the container in ~3s — but not yet
 exercised by a real GitHub Actions run, since no git remote is
 configured for this repo yet.
+
+Two more accuracy levers were tried (§22-23), both dev/CV-only, neither
+final-eval'd yet. **Heuristic features** (sentence length, lexical
+diversity, punctuation rates) layered onto the logistic-regression
+baseline: a real but modest gain, confirmed by CV (unweighted mean of
+per-author rotated CV means 52.19%→53.71%, 13/15 authors up; single-run
+dev accuracy 41.42%→44.44%). **Targeted data augmentation** added
+*The Snake's Pass* to Bram Stoker's training pool (he was consistently
+weakest-or-near-weakest across all four model families' CV tables,
+unlike Stevenson or Melville, both already explained by other means).
+Result was model-dependent: logistic regression improved substantially
+(32.6%→44.0% CV), both Delta variants stayed flat (no learned weights to
+exploit extra text), and the neural model slightly declined on the
+directly-comparable folds (18.9%→16.2%) — evidence the gain is about a
+learned classifier's capacity to fit a better boundary, not about the
+added text making Stoker's style more distinctive in any
+feature-agnostic sense. The two levers were then combined into one
+retrain (§23.5) — logistic regression + heuristic features on the
+corpus including *The Snake's Pass* — giving 54.17%, the best of the
+four conditions tested (52.19% original / 53.72% heuristics-only /
+52.29% augmentation-only). But the combined gain over heuristics-alone
+is concentrated almost entirely in Stoker himself (37.3%→50.3%), not a
+broad roster-wide lift — nearly every other author is flat or a hair
+lower under the combined recipe on dev/CV. **This recipe was then
+final-eval'd once, by explicit request (§23.6): 56.12% test accuracy —
+a real, confirmed +2.92pp over the original 53.20% baseline.** Stoker's
+actual test-book accuracy went 64.53%→77.03% (+12.5pp, bigger than CV
+projected), and — a genuine surprise — H.G. Wells moved even more
+(48.80%→61.60%, +12.8pp) despite not being the augmentation target.
+Not uniformly positive: Lewis Carroll dropped sharply (66.67%→42.86%),
+plausibly amplified by his already-disclosed tiny test set (§9.3)
+rather than a real regression. This is now the project's actual
+highest one-time test accuracy, on the augmented corpus. A follow-up
+check (§23.7) found the combined recipe's excerpt-level dev gain
+(41.42%→44.79%) does **not** survive at the work level — majority-vote
+accuracy is unchanged at 66.67%, with all 15 dev works getting the
+identical prediction (right or wrong) as the original model. The
+excerpt-level gain was real but too small to flip any single work's
+vote.
 
 ## The one concept to never re-derive: dev vs. test
 
@@ -145,7 +193,8 @@ CI/CD: `Dockerfile` + `.dockerignore` (repo root) — CI-only, CPU-only test-run
 - `analysis/work_level_eval.py` — majority-votes excerpt predictions by `(author, book_id)` to get a whole-document accuracy, vs. every other number in this project which is excerpt-level (journal §19). `neural_dev_predictions(snapshot_dir)` reconstructs its config from that snapshot's own `hparams.json`, not an external `--config` path — `configs/training.yaml` is a shared file edited in place across phases, and re-reading a drifted live config for an older snapshot silently rebuilds a mismatched vocabulary (§19.2). Also has `build_confusion_matrix`/`render_confusion_matrix` — a full true-author × predicted-author excerpt tally, built from predictions the two functions above already produce, no new model runs needed (§19.5). Deliberately dev-only, same reason as `vocab_overlap.py`.
 - `analysis/failure_cluster.py` — four follow-up diagnostics on the confusion matrix (journal §19.6): `macro_average_accuracy` (unweighted per-author mean, vs. the usual excerpt-weighted aggregate); `training_volume_vs_accuracy` (reuses `data/sufficiency.py::author_train_word_count` + `vocab_overlap.py::pearson_correlation`); `delta_pairwise_distances`/`nearest_delta_neighbor`/`load_delta_profiles` (reuses an existing Delta run's *already-persisted* `profiles.json`/`zscore_stats.json` — no retraining — to check whether a classifier's confusion reflects real feature-space proximity or a learned artifact); `confusion_asymmetry` (mutual overlap vs. one-directional "sink," on `build_confusion_matrix`'s output). All read already-computed/persisted numbers; the test-accuracy macro-average path only re-reads already-written `final_test_metrics.json`, never re-scores `test_work`.
 - `cv/plan.py`, `cv/runner.py`, `cv/report.py` — leave-one-work-out validation cycling: rotate which non-test work plays `dev_work` per author across full retrains, falling back to the original assignment when rotation would violate the sufficiency floor (journal §11.3). `test_work` is never a rotation candidate. `runner.py`'s `model_type` param (`neural`/`baseline`/`delta_function_words`/`delta_char_ngrams`, journal §15) dispatches to whichever training function applies — the neural branch is unchanged from Phase 3.
-- `baseline/features.py` — relative-frequency vectorizers for both function words (`select_function_words`/`excerpt_feature_vector`) and character n-grams (`char_ngrams`/`select_char_ngrams`/`excerpt_char_ngram_vector`, journal §13.1).
+- `baseline/features.py` — relative-frequency vectorizers for both function words (`select_function_words`/`excerpt_feature_vector`) and character n-grams (`char_ngrams`/`select_char_ngrams`/`excerpt_char_ngram_vector`, journal §13.1). `build_feature_matrix`'s `include_heuristic` flag concatenates `baseline/heuristics.py`'s vector onto the function-word vector (journal §22).
+- `baseline/heuristics.py` — seven rule-based stylistic features (sentence-length mean/std, type-token ratio, average word length, comma/question/exclamation rates), computed entirely from `Excerpt.tokens` (no raw-text field exists on `Excerpt`; sentence boundaries are recovered from the sentence-ending punctuation tokens `tokenize()` already preserves). Opt-in via `include_heuristic_features` in `baseline/train.py`/`final_eval.py`/`cv/runner.py`, recorded in `hparams.json` and read back at eval time rather than re-specified (same fix pattern as §19.2's config-drift bug, journal §22.1).
 - `baseline/model.py`, `train.py`, `final_eval.py` — the logistic-regression baseline (journal §12): reuses `build_excerpts` for identical splits, reuses `eval/final_eval.py`'s `AlreadyEvaluatedError` guard and result schema. Currently the best-performing model (53.20% test accuracy).
 - `baseline/delta.py`, `train_delta.py`, `final_eval_delta.py` — Burrows' Delta (z-scored nearest-author-profile distance, journal §13): feature-agnostic (works with either vectorizer above via a `vectorize_fn` closure), no new dependency. Underperformed the logistic regression (28.90%/33.52% vs. 53.20%) because it was adapted to excerpt-level scoring rather than its native whole-document granularity — see §13.3 before assuming Delta is simply worse in general.
 
@@ -158,8 +207,8 @@ CI/CD: `Dockerfile` + `.dockerignore` (repo root) — CI-only, CPU-only test-run
 | `authorship-monitor` | Read snapshot history + final-eval results, render `reports/` | `--snapshots-dir`, `--output-dir`, `--final-eval-dir` |
 | `authorship-final-eval` | One-time blind test evaluation of a frozen snapshot | `--snapshot-dir` (required), `--output-dir` (required), `--force`; reads `data.delexicalize` from the same training config to keep masking consistent with training |
 | `authorship-diagnose-shortcuts` | Distinctive-vocabulary overlap + dev-only shortcut check | `--config`, `--snapshots-dir`, `--final-eval-dir` |
-| `authorship-cv` | Leave-one-work-out validation cycling, any model type | `--model-type` (neural/baseline/delta_*), `--folds` (default 3), `--work-dir` |
-| `authorship-baseline-train` | Train the function-word + logistic-regression baseline | `--config`, `--top-n-function-words` (default 150), `--run-id` |
+| `authorship-cv` | Leave-one-work-out validation cycling, any model type | `--model-type` (neural/baseline/delta_*), `--folds` (default 3), `--work-dir`, `--include-heuristic-features` (baseline only) |
+| `authorship-baseline-train` | Train the function-word + logistic-regression baseline | `--config`, `--top-n-function-words` (default 150), `--run-id`, `--include-heuristic-features` (journal §22) |
 | `authorship-baseline-final-eval` | One-time blind test evaluation of a baseline run | `--run-dir` (required), `--output-dir` (required), `--force` |
 | `authorship-delta-train` | Train Burrows' Delta (function words or char n-grams) | `--feature-type` (required), `--top-n-features`, `--char-n`, `--run-id` |
 | `authorship-delta-final-eval` | One-time blind test evaluation of a Delta run | `--run-dir` (required), `--output-dir` (required), `--force` |
@@ -187,9 +236,9 @@ Thin wrappers for the no-install case live in `scripts/*.py` (same names, call t
 
 ## Testing
 
-`pytest tests/ -q` — 94 tests, all green.
+`pytest tests/ -q` — 103 tests, all green.
 
-## Journal navigation (`docs/project-journal.md`, ~1610 lines)
+## Journal navigation (`docs/project-journal.md`, ~2011 lines)
 
 Don't read the whole file — `Read` with `offset`/`limit` around the
 section you need. Numbering genuinely jumps `## 7` → `## 9` in the file
@@ -260,7 +309,19 @@ itself (confirmed, not a typo to "fix").
 | 21.2 | What was built (Dockerfile, .dockerignore, ci.yml) | 1398 |
 | 21.3 | Docker-group permission wrinkle, found and resolved | 1417 |
 | 21.4 | What this changes about the project's story | 1434 |
-| 22 | Updated interview question map | 1446 |
+| 22 | Phase 11: heuristic features on the logistic-regression baseline | 1446 |
+| 22.1 | Design: seven features, computed from tokens already on hand | 1455 |
+| 22.2 | Result: a real, modest, broadly-consistent improvement | 1480 |
+| 22.3 | What this changes about the project's story | 1499 |
+| 23 | Phase 12: targeted data augmentation for Bram Stoker | 1509 |
+| 23.1 | What was added, and why | 1523 |
+| 23.2 | Evaluation: CV, not a single retrain | 1550 |
+| 23.3 | A file-naming inconsistency, found and folded in | 1600 |
+| 23.4 | What this changes about the project's story | 1616 |
+| 23.5 | Combining Phase 11+12: one recipe, not two ablations | 1631 |
+| 23.6 | The one-time test evaluation: a real, confirmed gain | 1682 |
+| 23.7 | Does the combined recipe's excerpt-level gain survive at the work level? | 1770 |
+| 24 | Updated interview question map | 1816 |
 
 ## Working norms
 

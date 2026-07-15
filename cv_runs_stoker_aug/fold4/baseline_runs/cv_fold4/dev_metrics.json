@@ -1,0 +1,20 @@
+{
+  "dev_accuracy": 0.3435456110154905,
+  "per_author_dev_accuracy": {
+    "Arthur Conan Doyle": 0.3162162162162162,
+    "Bram Stoker": 0.128686327077748,
+    "Charles Dickens": 0.12248628884826325,
+    "Charlotte Bront\u00eb": 0.4262086513994911,
+    "H.G. Wells": 0.436046511627907,
+    "H.P. Lovecraft": 0.6842105263157895,
+    "Herman Melville": 0.45528455284552843,
+    "Jane Austen": 0.49607535321821034,
+    "Lewis Carroll": 0.7967479674796748,
+    "Mark Twain": 0.2690677966101695,
+    "Mary Shelley": 0.03314917127071823,
+    "Nathaniel Hawthorne": 0.17041800643086816,
+    "Oscar Wilde": 0.03111111111111111,
+    "Robert Louis Stevenson": 0.28703703703703703,
+    "Rudyard Kipling": 0.5642023346303502
+  }
+}

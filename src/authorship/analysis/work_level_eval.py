@@ -149,7 +149,13 @@ def baseline_dev_predictions(run_dir: Path, training_config_path: Path) -> tuple
     """Rebuild dev excerpts + label_names exactly as
     `baseline/train.py::run_baseline_training` does, load the persisted
     pipeline + function words from an existing baseline run directory,
-    and return (dev_excerpts, predicted_author_names)."""
+    and return (dev_excerpts, predicted_author_names).
+
+    Reads `include_heuristic_features` back from the run's own
+    `hparams.json` rather than a re-specified argument -- same config-drift
+    fix pattern as `baseline/final_eval.py` (journal §19.2/§22.1): the flag
+    used at train time must be the one used to rebuild features here.
+    """
     import joblib
 
     from authorship.baseline.features import build_feature_matrix
@@ -174,8 +180,10 @@ def baseline_dev_predictions(run_dir: Path, training_config_path: Path) -> tuple
 
     pipeline = joblib.load(run_dir / "model.joblib")
     function_words = json.loads((run_dir / "function_words.json").read_text())
+    run_hparams = json.loads((run_dir / "hparams.json").read_text())
+    include_heuristic = run_hparams.get("include_heuristic_features", False)
 
-    X, _y = build_feature_matrix(dev_excerpts, function_words)
+    X, _y = build_feature_matrix(dev_excerpts, function_words, include_heuristic)
     predictions = pipeline.predict(X)
     predicted_names = [label_names[p] for p in predictions]
     return dev_excerpts, predicted_names
